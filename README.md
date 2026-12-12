@@ -1,6 +1,6 @@
 # Liquid Cat Bench
 
-https://andreydodonov-eh.github.io/liquid-cat-bench/
+https://dodonov-dev.github.io/liquid-cat-bench/
 
 Prompt, verbatim:
 
