@@ -4,3 +4,4 @@ prices.json
 stats/
 native/*/*/stderr.log
 runs/
+native/**/*.mp4

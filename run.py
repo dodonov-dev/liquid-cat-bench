@@ -11,7 +11,7 @@ pages/<model>.html and stats/<model>.json (one file per model, so concurrent run
 never clobber each other); then rebuilds index.html (the viewer) from every stats
 file present.
 """
-import json, re, subprocess, sys, tempfile, time, urllib.request
+import json, os, re, subprocess, sys, tempfile, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -29,7 +29,7 @@ PUBLISH_USAGE = False
 USAGE_KEYS = {"prompt_tokens", "out_tokens", "total_tokens", "reasoning_tokens", "cost", "price"}
 
 MODELS = [
-    "claude-opus-5-5", "claude-fable-5-1", "claude-sonnet-5-5", "claude-haiku-5-5",
+    "claude-fable-5-2", "claude-opus-5-5", "claude-fable-5-1", "claude-sonnet-5-5", "claude-haiku-5-5",
     "claude-haiku-4-5-20251001", "claude-sonnet-5", "claude-opus-5", "claude-opus-4-8",
     "gpt-6.1-sol", "gpt-6-sol", "gpt-6-astra", "gpt-6-luna",
     "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5",
@@ -44,7 +44,7 @@ STREAM_MODELS = {"grok-4.7"}
 # Not served by cli-proxy; run through Cursor's `agent` CLI under the same id.
 CURSOR_MODELS = {"muse-spark-1.3-high", "kimi-k3-high", "glm-5.2-high"}
 # Not in cli-proxy's model catalog; run through Claude Code's own CLI, tools off.
-CLAUDE_CLI_MODELS = {"claude-haiku-5-5"}
+CLAUDE_CLI_MODELS = {"claude-haiku-5-5", "claude-fable-5-2"}
 CLAUDE_CLI_SYSTEM = "You are Claude Code, Anthropic's official CLI for Claude."
 
 # Hand fixes applied to pages/<model>.html after extraction (raw/ stays untouched).
@@ -140,14 +140,17 @@ def call_claude_cli(model):
     scratch dir. The system prompt is cut to Claude Code's identity line: under the
     full agent prompt a tool-less Haiku writes fake tool calls instead of the page.
     """
+    # Started from inside a Claude Code session, the child must not inherit its effort,
+    # session id or messaging socket.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
     with tempfile.TemporaryDirectory(prefix="cat-claude-") as cwd:
         out = subprocess.run(["claude", "-p", PROMPT, "--model", model, "--effort", REASONING_EFFORT,
                               "--system-prompt", CLAUDE_CLI_SYSTEM,
                               "--tools", "", "--setting-sources", "", "--strict-mcp-config",
                               "--disable-slash-commands", "--no-session-persistence",
                               "--output-format", "json"],
-                             cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT_S,
-                             stdin=subprocess.DEVNULL)
+                             cwd=cwd, env=env, capture_output=True, text=True,
+                             timeout=TIMEOUT_S, stdin=subprocess.DEVNULL)
     try:
         resp = json.loads(out.stdout)
     except ValueError:
@@ -201,11 +204,18 @@ def api_cost(model, stats, prices):
 
 # native.sh lanes: CLI model id -> bench id it is compared with.
 NATIVE_IDS = {"claude-opus-5-thinking-high": "claude-opus-5", "grok-4.7-high": "grok-4.7"}
+# Models with an agent run only, in display order: bench id -> entry they are listed before.
+NATIVE_BEFORE = {"gpt-6.3-astra": "gpt-6.1-sol", "gpt-6.2-astra": "gpt-6.1-sol",
+                 "gemini-4-neon-high": "gemini-3.8-flash-high",
+                 "gemini-4-carbon-high": "gemini-3.8-flash-high",
+                 "gemini-4-hydrogen-high": "gemini-3.8-flash-high"}
 
 
 def insert_native(data):
     """Add native-agent runs (native/<cli>/<model>/) right after their single-shot entry."""
-    for run_json in sorted((HERE / "native").glob("*/*/run.json")):
+    lead = list(NATIVE_BEFORE)
+    for run_json in sorted((HERE / "native").glob("*/*/run.json"),
+                           key=lambda f: (lead.index(f.parent.name) if f.parent.name in lead else -1, f)):
         d = run_json.parent
         cli, model = d.parent.name, d.name
         bench_id = NATIVE_IDS.get(model, model)
@@ -217,7 +227,10 @@ def insert_native(data):
                  "raw": str((d / "stdout.jsonl").relative_to(HERE))}
         if not pages:
             entry["error"] = f"no HTML file written (exit {r.get('exit')})"
-        at = next((i + 1 for i, e in enumerate(data) if e["model"] == bench_id), len(data))
+        at = next((i + 1 for i, e in enumerate(data) if e["model"] == bench_id), None)
+        if at is None:
+            at = next((i for i, e in enumerate(data) if e["model"] == NATIVE_BEFORE.get(bench_id)),
+                      len(data))
         data.insert(at, entry)
     return data
 
@@ -241,7 +254,8 @@ def build_viewer():
 def main():
     if sys.argv[1:] != ["--viewer"]:
         models = sys.argv[1:] or MODELS
-        key = api_key()
+        direct = CURSOR_MODELS | CLAUDE_CLI_MODELS
+        key = None if set(models) <= direct else api_key()
         (HERE / "stats").mkdir(exist_ok=True)
         with ThreadPoolExecutor(len(models)) as ex:
             for fut in as_completed([ex.submit(run, m, key) for m in models]):

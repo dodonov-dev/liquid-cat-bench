@@ -1,0 +1,9 @@
+🐈 **[Open Liquid Cat — HTML animation](sandbox:/tmp/work/liquid-cat.html)**
+
+A cartoon tabby melts into a narrow glass tube, flows through its curves, and pops back into shape with a little bounce.
+
+- Seamless 15-second loop
+- Pure SVG and JavaScript, fully offline
+- Pause, replay, and timeline controls
+
+[Watch the MP4 preview](sandbox:/tmp/work/liquid-cat.mp4)

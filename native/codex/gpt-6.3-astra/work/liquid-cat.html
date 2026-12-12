@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liquid Cat</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#121332}
+body{color:white;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+#scene{width:100%;height:100%;position:absolute;inset:0;touch-action:manipulation;cursor:pointer}
+#transport{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:32px;background:#0b0c2cd9;border:1px solid #9688e445;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+#transport.active,#transport:has(:focus-visible){opacity:1;transform:none;pointer-events:auto}
+button{color:#e0e8ff;border:none;background:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;cursor:pointer;padding:7px}
+button:hover{background:#aaa7ff40;color:white}
+button svg{width:100%;height:100%;fill:currentColor}
+input{width:min(42vw,270px);cursor:pointer;height:4px;accent-color:#ffc461}
+:focus-visible{outline:2px solid #7aeaff}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="name description" style="overflow:visible">
+<title id="name">Liquid Cat</title>
+<desc id="description">An orange tabby melts into a winding glass tube in space, surfs through the bends and bubbles back up into a cat at the other end.</desc>
+<defs>
+ <radialGradient id="space"><stop stop-color="#343069"/><stop offset=".54" stop-color="#202051"/><stop offset="1" stop-color="#121332"/></radialGradient>
+ <radialGradient id="shine"><stop stop-color="#92b6ff" stop-opacity=".55"/><stop offset=".38" stop-color="#656adc" stop-opacity=".22"/><stop offset="1" stop-color="#51489e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="planetColor" x1="25%" x2="65%" y1="0" y2="100%"><stop stop-color="#ffd59f"/><stop offset=".4" stop-color="#ff94b1"/><stop offset="1" stop-color="#9966dd"/></linearGradient>
+ <linearGradient id="planetBand"><stop stop-color="#ff95b4"/><stop offset=".6" stop-color="#ffdfa1"/><stop offset="1" stop-color="#ffa5c5"/></linearGradient>
+ <clipPath id="disk"><circle r="39"/></clipPath>
+ <path id="star" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12"/>
+ <path id="heart" d="M0 13C-4 9-17 1-14-8C-12-15-3-15 0-9C3-15 12-15 14-8C17 1 4 9 0 13Z"/>
+ <path id="axis" d="M234 340V472 C234 581 278 642 356 642 S478 581 478 472 C478 366 519 293 600 293 S722 366 722 472 C722 581 766 642 844 642 S966 581 966 472 V340"/>
+ <linearGradient id="glass" x1="0" x2="0" y1="0" y2="1">
+ <stop stop-color="#3989bb"/><stop offset=".28" stop-color="#385999"/><stop offset=".61" stop-color="#284179"/><stop offset="1" stop-color="#4771ad"/>
+ </linearGradient>
+ <linearGradient id="rim" x1="0" x2="0" y1="0" y2="1">
+ <stop stop-color="#ebffff"/><stop offset=".32" stop-color="#92fcff"/><stop offset=".65" stop-color="#46c8e8"/><stop offset="1" stop-color="#7392fc"/>
+ </linearGradient>
+ <linearGradient id="rimFront">
+ <stop stop-color="#99e6ff"/><stop offset=".09" stop-color="#6f96e6"/><stop offset=".18" stop-color="#70d9ff"/><stop offset=".32" stop-color="#ccffff"/><stop offset=".46" stop-color="#85ecff"/><stop offset=".72" stop-color="#55cded"/><stop offset=".91" stop-color="#568bdc"/><stop offset="1" stop-color="#b9feff"/>
+ </linearGradient>
+ <clipPath id="belowMouth"><path d="M0 357H365V182H835V357H1200V760H0Z"/></clipPath>
+ <g id="back">
+ <ellipse rx="108" ry="22" fill="url(#rim)" stroke="#100f38" stroke-width="6"/>
+ <ellipse rx="91" ry="12.5" fill="#141d4e" stroke="#3677ae" stroke-width="3"/>
+ <path d="M-86-11Q-51-21 6-19M27-18L44-17" stroke="white" fill="none" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <g id="front">
+ <path d="M-108 0C-108 28 108 28 108 0V12C108 45-108 45-108 12Z" stroke="#10113b" stroke-width="5.5" fill="url(#rimFront)" stroke-linejoin="round"/>
+ <path d="M-108 0C-105 27 105 27 108 0Q105 25 0 24Q-105 24-108 0" fill="#94fdff" stroke="#bfffff" stroke-width="2.5"/>
+ <path d="M-101 8Q-89 16-62 19M-52 20L-45 21M64 19L77 17" stroke-linecap="round" fill="none" stroke="#faffff" stroke-width="4"/>
+ </g>
+</defs>
+<ellipse cx="600" cy="450" rx="840" ry="610" fill="url(#space)"/>
+<g id="stars"></g>
+<g id="planet">
+ <circle r="132" fill="url(#shine)" opacity=".55"/>
+ <ellipse rx="74" ry="14" fill="none" stroke="#9e70d9" stroke-width="7"/>
+ <g clip-path="url(#disk)">
+ <circle r="39" fill="url(#planetColor)"/>
+ <path d="M-50-22Q0-8 50-22M-50-7Q0 5 50-7" stroke="#ffcfaf" stroke-width="6" fill="none" opacity=".53"/>
+ <path d="M-50 13Q0 26 50 13" stroke="#c76ccc" stroke-width="8" fill="none"/>
+ <path d="M12-40A40 40 0 0 1-29 26L0 51L50 40L42-35" fill="#743bc1" opacity=".32"/>
+ <path d="M-27-19Q-20-30-6-33" stroke="#fff4cc" stroke-linecap="round" stroke-width="4" fill="none"/>
+ </g>
+ <path d="M-74 0A74 14 0 0 0 74 0" stroke="url(#planetBand)" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <path d="M-64 8Q-48 13-27 14" stroke="#fff4d8" stroke-linecap="round" stroke-width="3" fill="none"/>
+</g>
+<g id="rearGlass"></g>
+<use href="#back" x="234" y="340"/><use href="#back" x="966" y="340"/>
+<g id="cat" stroke-linejoin="round" stroke-linecap="round">
+ <g id="spray"></g>
+ <g id="tail"></g>
+ <defs>
+  <path id="stream"/>
+  <clipPath id="fluidClip"><use href="#stream"/></clipPath>
+  <path id="bodyShape" d="M-98 5C-99-47-72-83 0-83S99-47 98 5C112 76 89 107 0 107S-112 76-98 5Z"/>
+  <clipPath id="bodyClip"><use href="#bodyShape"/></clipPath>
+  <path id="ear" d="M-92-26Q-98-82-87-110C-82-123-56-107-28-76L-30-38Z"/>
+  <path id="innerEar" d="M-81-46Q-84-83-79-94Q-74-102-43-72Z" fill="#ff8678"/>
+  <g id="outline">
+   <use href="#stream"/>
+   <use href="#bodyShape" id="bodyOutline"/>
+   <use href="#ear" id="earL"/>
+   <use href="#ear" id="earR"/>
+  </g>
+  <g id="paw">
+   <path d="M-18-9C-24 0-22 16 0 16S24 0 18-9" fill="#fff3cd" stroke="#351c36" stroke-width="5"/>
+   <path d="M-6 7L-6 14M6 7L6 14" fill="none" stroke="#c77d61" stroke-width="3"/>
+  </g>
+  <g id="whiskers" fill="none" stroke="#351c36" stroke-width="4.3">
+   <path d="M-77-2L-116-12M-80 11L-119 15M-75 22L-107 36"/>
+  </g>
+  <g id="cheek">
+   <ellipse cx="-55" cy="9" rx="15" ry="9" fill="#ff806f"/>
+   <path d="M-61 7L-63 11 M-54 7L-56 11" stroke="#ffb28e" stroke-width="2.5"/>
+  </g>
+  <g id="sideStripes" fill="#e8722e">
+   <path d="M-108-25Q-46-20-101-5M-108 6Q-56 15-104 25"/>
+  </g>
+ </defs>
+ <use href="#outline" fill="#351c36" stroke="#351c36" stroke-width="12" id="ink"/>
+ <use href="#outline" fill="#ffb538"/>
+ <g clip-path="url(#fluidClip)" id="ripples"></g>
+ <use href="#innerEar" id="pinkL"/>
+ <use href="#innerEar" id="pinkR"/>
+ <g id="body">
+  <use href="#bodyShape" fill="#ffb538"/>
+  <g clip-path="url(#bodyClip)">
+   <path d="M-103-10Q-91 87 0 87Q91 87 103-10L111 122H-111" fill="#f58931"/>
+   <ellipse id="bib" cy="95" rx="64" ry="53" fill="#fff3cd"/>
+   <use href="#sideStripes"/><use href="#sideStripes" transform="scale(-1 1)"/>
+   <path d="M-31-89C-31-51-12-49-16-89M-10-89Q0-25 10-89M16-89C12-49 31-51 31-89" fill="#e8722e"/>
+   <g id="furShine"><path d="M-74-45Q-66-58-47-63" stroke="#ffdf81" stroke-width="7" fill="none"/>
+   <ellipse cx="-79" cy="-33" rx="3" ry="4" fill="#ffe89e"/></g>
+  </g>
+ </g>
+ <g id="paws"><use href="#paw" x="-46"/><use href="#paw" x="46"/></g>
+ <g id="face">
+  <g id="w"><use href="#whiskers"/><use href="#whiskers" transform="scale(-1 1)"/></g>
+  <use href="#cheek"/><use href="#cheek" transform="scale(-1 1)"/>
+  <path fill="#fff3cd" d="M-32 19C-37 1-13-5 0-2C13-5 37 1 32 19C30 29 18 35 0 35S-30 29-32 19"/>
+  <g id="eyes"></g>
+  <path id="mouth" d="M-10 13Q-9 31 0 31Q9 31 10 13Z" stroke="#351c36" stroke-width="4" fill="#ff7583"/>
+  <path d="M-17 10C-16 20-3 19 0 10C3 19 16 20 17 10" stroke="#351c36" stroke-width="4" fill="none"/>
+  <path d="M-7 5Q-7 2 0 2T7 5Q6 10 0 12Q-6 10-7 5" fill="#351c36"/>
+ </g>
+ <g id="drops"></g>
+</g>
+<g id="topGlass" clip-path="url(#belowMouth)"></g>
+<use href="#front" x="234" y="340"/><use href="#front" x="966" y="340"/>
+<g id="glints"></g>
+<g id="mood"></g>
+</svg>
+<div id="transport" role="group" aria-label="Playback controls">
+<button id="play" aria-label="Pause" title="Play or pause (space)"><svg viewBox="0 0 20 20"><path id="playIcon" d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg></button>
+<input type="range" min="0" max="15200" step="1" value="0" aria-label="Animation position" id="position">
+<button id="restart" title="Replay (R)" aria-label="Replay"><svg viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4V9H8M3 9A7 7 0 1 1 5 15"/></svg></button>
+</div>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const {PI,sin,cos,sqrt,pow,min,max,abs}=Math, tau=2*PI;
+const clamp=t=>max(0,min(1,t)), mix=(a,b,t)=>a+(b-a)*t;
+function smooth(a,b,t){let u=clamp((t-a)/(b-a));return u*u*(3-2*u)}
+const fixed=x=>Math.round(x*100)/100;
+const move=(x,y)=>'translate('+fixed(x)+' '+fixed(y)+')';
+const scale=(x,y=x)=>'scale('+x+' '+y+')';
+const rotate=a=>'rotate('+a+')';
+const attr=(id,name,val)=>byId(id).setAttribute(name,val);
+const tr=(id,tf)=>attr(id,'transform',tf);
+const alpha=(id,v)=>attr(id,'opacity',clamp(v));
+const xml=(id,s)=>byId(id).innerHTML=s;
+const path=(d,c,o=1)=>'<path d="'+d+'" fill="'+c+'" opacity="'+o+'"/>';
+const line=(d,c,w,o=1)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'" stroke-linecap="round" stroke-linejoin="round"/>';
+const dot=(x,y,r,c,o=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+o+'"/>';
+const use=(id,tf,c,o=1)=>'<use href="#'+id+'" transform="'+tf+'" fill="'+c+'" opacity="'+o+'"/>';
+let seed=160;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+let stars='';
+for(let i=0;i<226;i++){
+ let x=random()*1460-130,y=random()*980-90;
+ stars+=dot(x,y,.5+random()*1.7,['#98aaff','#b5bfff','#b999ff','#fce0d4'][i%4],.16+random()*.56)
+}
+const glows=[[51,163],[448,149],[1068,530],[473,708],[909,96],[110,541],[763,310],[635,554],[315,85],[1119,270],[550,239],[493,471],[864,710],[770,70],[587,652],[397,284],[98,90],[698,417]];
+glows.forEach(([x,y],i)=>{
+ stars+=dot(x,y,28,'url(#shine)',.6)+'<g transform="'+move(x,y)+'"><use href="#star" id="tw'+i+'" fill="'+['#ffe495','#91eeff','#c6abff'][i%3]+'"/></g>';
+});
+// Continue the sky into the margins of tall phones and wide displays.
+for(let i=0;i<1400;i++){
+ let x=random()*3100-950,y=random()*3700-1450;
+ if(x>-130&&x<1330&&y>-90&&y<890)continue;
+ stars+=dot(x,y,.76+random()*1.76,'#b4baff',.18+.5*random());
+ if(i%18===0) stars+=use('star',move(x,y)+scale(.6+random()*.42),'#b2cfff',.8);
+}
+xml('stars',stars);
+// Cache the centreline by arc length. The two continuations run vertically above the lips.
+const axis=byId('axis'),L=axis.getTotalLength(), samples=[];
+for(let i=0;i<=Math.ceil(L);i++) samples.push(axis.getPointAtLength(i));
+function at(s){
+ if(s<=0) return {x:234,y:340+s,dx:0,dy:1};
+ if(s>=L-1) return {x:966,y:340+L-s,dx:0,dy:-1};
+ let i=Math.floor(s),a=samples[i],b=samples[i+1],f=s-i;
+ return {x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),dx:b.x-a.x,dy:b.y-a.y}
+}
+function pt(s,n=0){
+ const p=at(s);return fixed(p.x+n*p.dy)+','+fixed(p.y-n*p.dx);
+}
+function trace(a,b,offset,step=4){
+ let d='',N=Math.ceil(abs(b-a)/step)||1;
+ for(let i=0;i<=N;i++){const u=i/N,s=mix(a,b,u);d+=(i?'L':'M')+pt(s,typeof offset==='function'?offset(s,u):offset)}
+ return d
+}
+function band(a,b,lo,hi){
+ return trace(a,b,lo)+trace(b,a,hi).replace(/^M/,'L')+'Z'
+}
+const tube=s=>47+46*pow(max(0,1-min(s,L-s)/104),2.7);
+let back='',front='';
+function glass(a,b,u,v,color,opacity=1){return path(band(a,b,s=>tube(s)*u,s=>tube(s)*v),color,opacity)}
+back+=line(trace(60,L-60,0),'#5960ca',143,.065);
+back+=path(band(0,L,s=>-tube(s)-5,s=>tube(s)+5),'#0c1031');
+back+=glass(0,L,-1,1,'url(#glass)');
+for(let d of [-1,1]){
+ back+=glass(0,L,d*.77,d*.98,'#8becff',.29);
+ back+=glass(0,L,d*.7,d*.78,'#101345',.4);
+ front+=glass(0,L,d*.925,d,'#9bfbff',.88);
+ front+=glass(0,L,d*.82,d*.92,'#54c1ef',.85);
+ front+=glass(0,L,d*.75,d*.84,'#affaff',.47);
+ front+=glass(0,L,d*.46,d*.74,'#b4eeff',.1);
+ front+=glass(0,L,d*.55,d*.6,'#efffff',.15);
+}
+for(let [s,e,d] of [[35,134,-1],[153,164,-1],[206,350,-1],[366,384,-1],[455,610,1],[631,650,1],[719,815,1],[848,866,1],[918,1026,-1],[1043,1055,-1],[1130,1270,-1],[1285,1299,-1],[1359,1490,1],[1510,1522,1],[L-172,L-157,1],[L-142,L-37,1]]){
+ front+=line(trace(s,e,t=>tube(t)*d*.845),'#eeffff',5,.9)
+}
+for(let s of [65,245,478,667,873,1090,1325,L-88]){
+ let d=sin(s)>.1?-1:1;
+ front+=line(trace(s,s+35,t=>tube(t)*d*.62),'#e0ffff',4,.54)
+ front+=dot(...pt(s+46,tube(s+46)*d*.62).split(','),2.6,'#f1ffff',.75)
+}
+for(let i=0;i<34;i++){
+ let s=40+random()*(L-80),n=(random()>.5?1:-1)*tube(s)*(.49+random()*.3),r=1+3.4*random();
+ let [x,y]=pt(s,n).split(',').map(Number);
+ front+=dot(x,y,r,'#c8faff',.26)+dot(x-.3*r,y-.38*r,r*.43,'white',.7)
+}
+xml('rearGlass',back);xml('topGlass',front);
+// Monotone cubic interpolation preserves the holds and timing of the hand-keyed poses.
+function track(t,keys){
+ const n=keys.length-1;
+ if(t<=keys[0][0])return keys[0][1];
+ if(t>=keys[n][0])return keys[n][1];
+ let j=0;while(keys[j+1][0]<t)j++;
+ const slope=i=>(keys[i+1][1]-keys[i][1])/(keys[i+1][0]-keys[i][0]);
+ const vel=i=>{if(i<=0||i>=n)return 0;let a=slope(i-1),b=slope(i);return a*b>0?2*a*b/(a+b):0};
+ let [a,x]=keys[j],[b,y]=keys[j+1],u=(t-a)/(b-a);
+ return mix(x,y,u*u*(3-2*u))+(b-a)*u*(1-u)*((1-u)*vel(j)-u*vel(j+1));
+}
+const HALF=7.6,period=2*HALF;
+const fur='#ffb538',ink='#351c36',stripe='#e8722e',vanilla='#fff3cd';
+const headKeys=[[0,-99],[.45,-103],[.95,-97],[1.23,-111],[1.65,-68],[1.93,-77],[2.25,-68],[2.57,-55],[2.83,-32],[3.04,3],[3.28,106],[3.77,452],[4.12,L/2],[4.47,L-452],[4.97,L-85],[5.16,L-3],[5.36,L+56],[5.6,L+84],[5.84,L+78],[6.26,L+125],[6.5,L+80],[6.74,L+108],[6.99,L+96],[7.25,L+102],[7.6,L+99]];
+const widthKeys=[[0,1],[.45,.978],[.95,1.01],[1.23,.94],[1.65,1.213],[1.93,1.127],[2.25,1],[2.57,.8],[2.83,.527],[3.03,.319],[3.24,.303],[5,.303],[5.16,.33],[5.36,.62],[5.6,.81],[5.84,.99],[6.26,.905],[6.5,1.174],[6.74,.955],[6.99,1.028],[7.25,.99],[7.6,1]];
+const heightKeys=[[0,1],[.45,1.04],[.95,.98],[1.23,1.12],[1.65,.69],[1.93,.79],[2.25,.753],[2.57,.65],[2.83,.5],[3.03,.37],[3.24,.29],[5,.29],[5.16,.41],[5.36,.69],[5.6,.85],[5.84,.831],[6.26,1.217],[6.5,.815],[6.74,1.079],[6.99,.968],[7.25,1.024],[7.6,1]];
+const frontKeys=[[1.38,-68],[1.84,42],[2.2,155],[2.63,328],[3.28,641],[3.77,957],[4.12,L/2+287],[4.47,L-352],[4.97,L-50],[5.16,L+30]];
+const backKeys=[[3.04,-17],[3.28,70],[3.77,354],[4.12,L/2-287],[4.47,L-947],[4.97,L-635],[5.43,L-399],[5.83,L-171],[6.15,L-44],[6.46,L+61]];
+// A closed ribbon with circular menisci. Render the stripe patches in the same
+// (distance along the tube, distance from centre) coordinates as the liquid.
+function liquid(t,h,sx,sy){
+ let start=min(h,track(t,backKeys)),end=max(h,track(t,frontKeys));
+ start=mix(h,start,smooth(3.045,3.34,t));
+ end=mix(h,end,smooth(5.15,4.89,t));
+ if(t<1.38||t>6.46||end-start<3){attr('stream','d','');xml('ripples','');return}
+ let girth=31.5+1.6*sin(8*t);
+ let base=(s)=>{
+  const lip=min(s,L-s);
+  let breadth=clamp((sx-.32)/.51);
+  let neck=clamp((lip+36)/112);
+  let flare=(1-neck)*(1-neck)*breadth;
+  return girth+flare*min(36,21+smooth(0,42,lip)*15)+1.75*sin(.048*s-17*t)+1.55*sin(.097*s-29*t)
+     -4*Math.exp(-(((s-start-54)/23)**2))-3*Math.exp(-(((end-s-56)/21)**2));
+ };
+ let a=base(start),b=base(end);
+ let radius=(s)=>{
+   if(s<start)return sqrt(max(0,a*a-(start-s)**2));
+   if(s>end)return sqrt(max(0,b*b-(end-s)**2));
+   return base(s)
+ };
+ const low=start-a,high=end+b;
+ const edge=(side,amount=1)=>s=>side*radius(s)*amount;
+ // Sample the ends by angle to keep the highlights and outlines round.
+ let d=trace(start,end,edge(1),3);
+ for(let i=1;i<=26;i++)d+='L'+pt(end+b*sin(PI*i/26),b*cos(PI*i/26));
+ d+=trace(end,start,edge(-1),3).replace(/^M/,'L');
+ for(let i=1;i<=26;i++)d+='L'+pt(start-a*sin(PI*i/26),-a*cos(PI*i/26));
+ d+='Z';
+ attr('stream','d',d);
+ let details=path(band(low,high,edge(1,.68),edge(1.15)),'#f68c2c');
+ for(let i=0;i<8;i++){
+   let x=mix(start,end,(i+.64)/8)+5*sin(t*8+i*2);
+   let k=i%2?1:-1;
+   let size=clamp((end-start)/410)*smooth(30,90,abs(h-x));
+   if(size<.01)continue;
+   let a=x-17*size,b=x+17*size;
+   details+=path(band(a,b,edge(k,1.1),(s,u)=>k*(radius(s)+.8-size*40*pow(sin(u*PI),.64))),stripe);
+   if(i%3===0)details+=path(band(b+6,b+23,edge(k,1.1),(s,u)=>k*(radius(s)+1-size*24*sin(u*PI))),stripe);
+ }
+ const tip=smooth(42,120,end-h);
+ details+=path('M'+pt(end-9,-60)+'Q'+pt(end-32)+' '+pt(end-7,59)+'L'+pt(end+65,62)+'L'+pt(end+65,-60)+'Z',vanilla,tip);
+ for(let i=0;i<5;i++){
+  const m=mix(start,end,(i+.26)/5);
+  let gloss=smooth(39,77,abs(h-m))*smooth(165,240,end-start);if(gloss<.005)continue;
+  details+=line(trace(m,m+24,s=>-base(s)*.66),'#ffe698',5,.89*gloss);
+  let [x,y]=pt(m+34,-base(m+34)*.63).split(',');
+  details+=dot(x,y,2.4,'#fff2bb',gloss);
+ }
+ xml('ripples',details)
+}
+function tail(t,amount){
+ if(amount<.01){xml('tail','');return}
+ const flip=t>4;
+ // The tail curls outward, then follows the rest of the cat down the drain.
+ const wag=sin(t*tau/HALF*3),tip=12*wag,up=8*cos(t*tau/HALF*3);
+ const shape='M-50 0C-109 21-165-5-149-60C-144-81 '+(-126+tip)+' '+(-94+up)+' '+(-146+tip)+' '+(-113+up);
+ let markup=line(shape,ink,40)+line(shape,fur,29);
+ markup+='<path d="'+shape+'" fill="none" stroke="'+stripe+'" pathLength="200" stroke-width="29.5" stroke-dasharray="0 50 12 27 13 27 13 75" stroke-linecap="butt"/>';
+
+ markup+='<path d="'+shape+'" fill="none" stroke="'+vanilla+'" pathLength="200" stroke-width="29.5" stroke-dasharray="0 162 44 0" stroke-linecap="butt"/>'+dot(-146+tip,-113+up,14.6,vanilla);
+ xml('tail',markup);tr('tail',move(flip?966:234,317+38*(1-amount))+scale((flip?-1:1)*amount,amount))
+}
+function expression(t,small,reverse){
+ let blink=max(...[.34,1.59,2.62,5.24,6.48,7.37].map(k=>smooth(.095,.023,abs(t-k))));
+ let happy=smooth(6.43,6.62,t)*smooth(7.43,7.26,t),closed=max(blink,happy);
+ let eyes='',gaze=track(t,[[0,0],[.4,0],[.52,4],[1.25,4],[1.61,0],[2.01,-1],[2.62,1],[3.5,0],[4.7,1],[5.62,0],[6.5,0],[7.25,-3],[7.6,0]]);
+ for(let d of [-1,1]){
+  let x=38*d+gaze,y=-9+smooth(.78,1.08,t)*smooth(3.12,2.78,t)*6;
+  let eye=dot(0,0,13+small*1.6,ink)+dot(-4.3,-4.7,4.8,'#fff')+dot(5,4,2.35,'#fff5cd');
+  eyes+='<g transform="'+move(x,y)+'"><g transform="'+scale(reverse?-1:1,1-closed)+'">'+eye+'</g>'+line('M-12 2Q0 '+(11-23*happy)+' 12 2',ink,5.5,closed)+'</g>';
+ }
+ xml('eyes',eyes);
+ let talk=max(happy,smooth(1.81,2.07,t)*smooth(2.64,2.46,t),smooth(3.22,3.55,t)*smooth(5.41,5.06,t));
+ tr('mouth',move(0,13)+scale(1,talk)+move(0,-13));
+}
+function droplets(t){
+ let deco='';
+ function burst(x,when,count,sign=1){
+  for(let i=0;i<count;i++){
+   let u=(t-when-.043*(i%3))/(.44+.13*(i%4));
+   if(u<=0||u>=1)continue;
+   let d=(i%2?-1:1)*sign,amp=48+(i*31)%89;
+   let X=x+d*((when<2||when>6?86:39)+(94+i*4)*u),Y=338-amp*4*u*(1-u);
+   let stretch=sin(PI*u)**.57*(.48+(i*13)%7/9);
+   deco+='<g transform="'+move(X,Y)+rotate(d*45*(1-2*u))+scale(stretch)+'">'+
+    '<path d="M0-12C14-12 5 10 0 15C-4 10-14-12 0-12Z" stroke="'+ink+'" stroke-width="3.5" fill="#ffb538"/>'+dot(-1,-6,2.5,'#fff1c1')+'</g>'
+  }
+ }
+ burst(234,1.52,5);burst(234,2.62,4);burst(966,5.1,7,-1);burst(966,6.41,6,-1);
+ xml('spray',deco);deco='';
+ // Last beads pinch off and chase the stream.
+ for(let k=0;k<3;k++){
+  const u=smooth(3.09+k*.06,3.46+k*.12,t)*smooth(6.5,6.25,t);
+  let s=track(t,backKeys)-36-(k+1)*25*u;
+  let r=(10-2*k)*smooth(2.98,3.24,t)*smooth(6.47,6.24,t);
+  r*=smooth(L-9,L-68,s)*smooth(8,50,s);if(r<.1)continue;
+  let p=at(s),angle=-Math.atan2(p.dx,p.dy)*180/PI;
+  deco+='<g transform="'+move(p.x,p.y)+rotate(angle)+move(sin(9*t+2*k)*12,0)+scale(r/10)+'"><ellipse rx="9" ry="13" fill="'+fur+'" stroke="'+ink+'" stroke-width="3"/>'+dot(-2,-5,2.8,'#fff0aa')+'</g>'
+ }
+ xml('drops',deco)
+}
+function draw(time){
+ time=time>=0?time%period:((time%period)+period)%period;
+ let reverse=time>=HALF,t=reverse?time-HALF:time;
+ tr('cat',reverse?'translate(1200 0) scale(-1 1)':'');
+ let h=track(t,headKeys),sx=track(t,widthKeys),sy=track(t,heightKeys);
+ const p=at(h),small=smooth(.7,.32,sx);
+ let lean=track(t,[[0,0],[.52,0],[.8,5],[1.23,-4],[1.66,0],[2.2,-4],[2.74,3],[3.12,0],[5.08,0],[5.55,-6],[5.95,2],[6.5,0],[6.93,5],[7.6,0]])+small*p.dx*13*p.dy;
+ const tf=move(p.x,p.y)+rotate(lean),bodyTF=tf+scale(sx,sy);
+ tr('bodyOutline',bodyTF);tr('body',bodyTF);
+ attr('ink','stroke-width',12-5.8*small);
+ // Keep the features readable as the head squeezes down to the bore of the tube.
+ let fsx=mix(sx,.42,small),fsy=mix(sy,.442,small);
+ let faceY=track(t,[[0,-7],[.55,-7],[1.03,1],[1.62,0],[2.18,7],[3.1,0],[5.1,0],[5.8,-10],[6.5,-4],[7.6,-7]]);
+ tr('face',tf+scale(fsx,fsy)+move(0,faceY));
+ alpha('w',1-small);
+ tr('bib',move(0,smooth(1,.5,sy)*64));
+ let ears=track(t,[[0,0],[.23,0],[.35,8],[.45,0],[1.25,0],[1.68,19],[2.06,0],[2.62,6],[3.03,20],[3.22,6],[5,7],[5.17,23],[5.45,-6],[5.7,1],[6.3,1],[6.49,21],[6.71,-4],[6.92,0],[7.6,0]]);
+ for(let side of ['L','R']){
+  let earTF=bodyTF+scale(side==='L'?1:-1,1)+'rotate('+(-ears*(side==='L'?1:.76))+' -59 -52)';
+  tr('ear'+side,earTF);tr('pink'+side,earTF);
+ }
+ let paws=track(t,[[0,1],[1.79,1],[2.2,.89],[2.56,0],[5.4,0],[5.78,.78],[6.2,1.12],[6.47,1],[7.6,1]]);
+ tr('paws',move(p.x,337+(1-paws)*35)+scale(.71+.29*paws,paws));
+ tail(t,smooth(2.7,2.01,t)+smooth(5.79,6.36,t));
+ liquid(t,h,sx,sy);
+ expression(t,small,reverse);
+ tr('furShine',scale(reverse?-1:1,1));
+ droplets(t);
+ tr('planet',move(610,128+6*sin(t*tau/HALF))+rotate(-19+3*cos(t*tau/HALF)));
+ glows.forEach((v,i)=>tr('tw'+i,scale(.76+.18*sin(3*i)+.28*sin(i*8+time*tau/period*(4+i%4)))));
+ let spark='';
+ for(let [i,[x,y]] of [[131,337],[1035,358],[505,320],[790,669],[407,667],[919,449],[278,510]].entries()){
+   let u=sin(tau*time/period*3+i*8.6);
+   spark+=use('star',move(x,y)+rotate(14*u)+scale(1.6*max(0,u)**3),'#fff')
+ }
+ xml('glints',spark);
+ let happy=track(t,[[6.55,0],[6.83,1.23],[7.03,1],[7.28,1],[7.56,0]]);
+ let fx=use('heart',move(823,220-77*clamp(t-6.55))+rotate(-16)+scale(happy*1.4),'#ff8197');
+ let surprised=track(t,[[.65,0],[.83,1],[1.1,1],[1.37,0]]);
+ for(let i=-1;i<=1;i++)fx+='<g transform="'+move(345,158)+rotate(40+i*31)+scale(surprised)+'">'+line('M0-16V-'+(i?30:41),'#ffdf87',7)+'</g>';
+ tr('mood',reverse?'translate(1200 0) scale(-1 1)':'');xml('mood',fx);
+}
+
+// The artwork and controls share a single timeline. Seeking never requires a reload.
+const transport=byId('transport'),position=byId('position'),play=byId('play');
+let elapsed=0,stamp=0,playing=false,frame=0,hiding;
+function showControls(){
+ transport.classList.add('active');
+ clearTimeout(hiding);
+ if(playing)hiding=setTimeout(()=>transport.classList.remove('active'),1900);
+}
+function seek(seconds){
+ elapsed=seconds>=0?seconds%period:((seconds%period)+period)%period;
+ draw(elapsed);
+ position.value=Math.round(elapsed*1000);
+}
+function tick(now){
+ if(!playing)return;
+ if(stamp)seek(elapsed+min(100,now-stamp)/1000);
+ stamp=now;frame=requestAnimationFrame(tick);
+}
+function playback(on){
+ playing=on;stamp=0;cancelAnimationFrame(frame);
+ play.setAttribute('aria-label',on?'Pause':'Play');
+ attr('playIcon','d',on?'M4 3H8V17H4ZM12 3H16V17H12Z':'M5 2L18 10L5 18Z');
+ if(on)frame=requestAnimationFrame(tick);
+}
+function toggle(){playback(!playing);showControls()}
+function replay(){seek(0);playback(true);showControls()}
+play.onclick=toggle;
+byId('restart').onclick=replay;
+byId('scene').onclick=toggle;
+document.addEventListener('pointermove',showControls);
+document.addEventListener('pointerdown',showControls);
+position.oninput=()=>{seek(+position.value/1000);stamp=0;showControls()};
+let resume=false;
+position.addEventListener('pointerdown',()=>{resume=playing;playback(false);showControls()});
+function finishSeek(){if(resume)playback(true);resume=false;showControls()}
+position.addEventListener('change',finishSeek);
+position.addEventListener('pointercancel',finishSeek);
+position.addEventListener('pointerup',finishSeek);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}
+ if(e.code==='KeyR')replay();
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();seek(elapsed+(e.key==='ArrowRight'?1:-1)*.25);showControls()
+ }
+});
+document.addEventListener('visibilitychange',()=>{stamp=0});
+seek(0);
+playback(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+if(!playing)showControls();
+</script>
+</body>
+</html>

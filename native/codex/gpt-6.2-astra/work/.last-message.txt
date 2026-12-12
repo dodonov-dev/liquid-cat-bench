@@ -1,0 +1,3 @@
+[Open the Liquid Cat animation](/tmp/work/liquid-cat.html)
+
+An orange tabby squeezes through a winding glass tube, pours into a bowl, and pops back into shape. The 12-second loop is a standalone HTML file with inline SVG and JavaScript. It works offline, and you can pause or scrub to watch the squeeze frame by frame.

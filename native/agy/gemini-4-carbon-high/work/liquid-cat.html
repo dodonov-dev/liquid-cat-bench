@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cats Are Liquid — Cartoon SVG &amp; JS Animation</title>
+  <style>
+    :root {
+      --bg-studio: #181b24;
+      --bg-card: #fffcf5;
+      --ink: #2c221e;
+      --muted: #6e6259;
+      --accent: #e86f2c;
+      --accent-soft: #fde8d7;
+      --panel-bg: #f6efe2;
+      --panel-border: #e3d5be;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #282d3d 0%, #151821 100%);
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      user-select: none;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--bg-card);
+      border-radius: 22px;
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.48),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 3px solid #352923;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: var(--panel-bg);
+      border-bottom: 2px solid var(--panel-border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #2b1e17;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .phase-pill {
+      background: #fff;
+      border: 2px solid #d9c8ad;
+      color: #4a372b;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 13px;
+      border-radius: 999px;
+      min-width: 215px;
+      text-align: center;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.04);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      background: #f5ebd9;
+      line-height: 0;
+      cursor: pointer;
+    }
+
+    #stage {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .controls-bar {
+      background: var(--panel-bg);
+      border-top: 2px solid var(--panel-border);
+      padding: 14px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2px solid #3a2b22;
+      background: #fff;
+      color: #2c2018;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 7px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #3a2b22;
+      transition: transform 0.08s ease, background 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #fff5ea;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #3a2b22;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      min-width: 96px;
+    }
+
+    .btn.primary:hover {
+      background: #d85f1d;
+    }
+
+    .btn.active {
+      background: #3a2b22;
+      color: #fff;
+    }
+
+    .scrubber-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 8px;
+      border-radius: 99px;
+      cursor: grab;
+    }
+
+    input[type="range"]:active {
+      cursor: grabbing;
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .control-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cluster-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1.5px solid rgba(0, 0, 0, 0.35);
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .top-bar, .controls-bar {
+        padding: 10px 14px;
+      }
+      .hint-text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="title-group">
+        <h1>Cats Are Liquid</h1>
+        <span class="subtitle">Feline Rheology Apparatus &middot; Fig. 1</span>
+      </div>
+      <div class="phase-pill" id="phase-label">Phase 1 &middot; Curious Approach</div>
+    </div>
+
+    <div class="stage-wrap" id="stage-wrap" title="Click anywhere on the stage for a meow!">
+      <svg id="stage" viewBox="0 0 1080 620" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Room & Furniture Gradients -->
+          <linearGradient id="wall-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fbf5e8" />
+            <stop offset="100%" stop-color="#efe3cc" />
+          </linearGradient>
+
+          <linearGradient id="wainscot-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e5d5b7" />
+            <stop offset="100%" stop-color="#d7c39f" />
+          </linearGradient>
+
+          <linearGradient id="floor-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ce9e6c" />
+            <stop offset="18%" stop-color="#c3905d" />
+            <stop offset="100%" stop-color="#a67444" />
+          </linearGradient>
+
+          <linearGradient id="wood-shelf-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dfaa72" />
+            <stop offset="45%" stop-color="#c98e54" />
+            <stop offset="100%" stop-color="#9f6834" />
+          </linearGradient>
+
+          <linearGradient id="cushion-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ea5c76" />
+            <stop offset="55%" stop-color="#cc3b57" />
+            <stop offset="100%" stop-color="#96233b" />
+          </linearGradient>
+
+          <linearGradient id="cushion-rim-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#b8314b" />
+            <stop offset="50%" stop-color="#f06e86" />
+            <stop offset="100%" stop-color="#9e253d" />
+          </linearGradient>
+
+          <linearGradient id="brass-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#a16207" />
+            <stop offset="30%" stop-color="#fbbf24" />
+            <stop offset="55%" stop-color="#fef08a" />
+            <stop offset="80%" stop-color="#d97706" />
+            <stop offset="100%" stop-color="#78350f" />
+          </linearGradient>
+
+          <linearGradient id="brass-v-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="35%" stop-color="#f59e0b" />
+            <stop offset="75%" stop-color="#b45309" />
+            <stop offset="100%" stop-color="#78350f" />
+          </linearGradient>
+
+          <linearGradient id="glass-body-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#dff6ff" stop-opacity="0.46" />
+            <stop offset="50%" stop-color="#bceaff" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#e3f8ff" stop-opacity="0.42" />
+          </linearGradient>
+
+          <pattern id="wall-dots" width="36" height="36" patternUnits="userSpaceOnUse">
+            <circle cx="18" cy="18" r="1.4" fill="#dfcfb2" opacity="0.55" />
+          </pattern>
+
+          <!-- Dynamic Clip Paths for Seamless Cat Markings -->
+          <clipPath id="body-ribbon-clip">
+            <path id="clip-body-path" d="" />
+          </clipPath>
+          <clipPath id="head-dome-clip">
+            <path id="clip-head-path" d="" />
+          </clipPath>
+          <clipPath id="puddle-blob-clip">
+            <path id="clip-puddle-path" d="" />
+          </clipPath>
+          <clipPath id="tail-ribbon-clip">
+            <path id="clip-tail-path" d="" />
+          </clipPath>
+        </defs>
+
+        <!-- ==================== LAYER 0: ROOM & PROPS ==================== -->
+        <g id="layer-room">
+          <!-- Upper Wall -->
+          <rect x="0" y="0" width="1080" height="395" fill="url(#wall-grad)" />
+          <rect x="0" y="0" width="1080" height="395" fill="url(#wall-dots)" />
+
+          <!-- Lower Wainscoting & Chair Rail -->
+          <rect x="0" y="395" width="1080" height="90" fill="url(#wainscot-grad)" />
+          <rect x="0" y="390" width="1080" height="9" fill="#efe2ca" stroke="#bfa985" stroke-width="1.5" />
+          <g stroke="#c6b08c" stroke-width="1.5" fill="none" opacity="0.7">
+            <rect x="35" y="410" width="140" height="58" rx="4" />
+            <rect x="210" y="410" width="140" height="58" rx="4" />
+            <rect x="385" y="410" width="140" height="58" rx="4" />
+            <rect x="560" y="410" width="140" height="58" rx="4" />
+            <rect x="735" y="410" width="140" height="58" rx="4" />
+            <rect x="910" y="410" width="140" height="58" rx="4" />
+          </g>
+          <!-- Baseboard -->
+          <rect x="0" y="475" width="1080" height="12" fill="#e8d8bc" stroke="#9f8561" stroke-width="1.5" />
+
+          <!-- Hardwood Floor -->
+          <rect x="0" y="487" width="1080" height="133" fill="url(#floor-grad)" />
+          <g stroke="#8e5e32" stroke-width="1.5" opacity="0.45">
+            <line x1="0" y1="515" x2="1080" y2="515" />
+            <line x1="0" y1="548" x2="1080" y2="548" />
+            <line x1="0" y1="584" x2="1080" y2="584" />
+            <line x1="160" y1="487" x2="140" y2="515" />
+            <line x1="440" y1="487" x2="430" y2="515" />
+            <line x1="780" y1="487" x2="795" y2="515" />
+            <line x1="290" y1="515" x2="275" y2="548" />
+            <line x1="620" y1="515" x2="630" y2="548" />
+            <line x1="930" y1="515" x2="950" y2="548" />
+            <line x1="120" y1="548" x2="100" y2="584" />
+            <line x1="510" y1="548" x2="515" y2="584" />
+            <line x1="845" y1="548" x2="865" y2="584" />
+          </g>
+
+          <!-- Framed Wall Poster: Feline Rheology Chart -->
+          <g transform="translate(822, 54)">
+            <rect x="3" y="5" width="174" height="124" rx="6" fill="rgba(60,40,20,0.12)" />
+            <rect x="0" y="0" width="174" height="124" rx="6" fill="#8b5e3c" stroke="#3b2618" stroke-width="2.5" />
+            <rect x="9" y="9" width="156" height="106" rx="3" fill="#fffdf7" stroke="#d8cbb3" stroke-width="1.5" />
+            <text x="87" y="27" text-anchor="middle" font-size="10.5" font-weight="800" fill="#3b2618" letter-spacing="0.06em">FELINE RHEOLOGY</text>
+            <line x1="22" y1="33" x2="152" y2="33" stroke="#e2d5be" stroke-width="1.2" />
+            <!-- Mini Beaker Cat Diagram -->
+            <path d="M 46 50 L 46 88 Q 46 95 53 95 L 81 95 Q 88 95 88 88 L 88 50" fill="#dff4ff" stroke="#53758b" stroke-width="2" />
+            <path d="M 48 64 L 86 64 L 86 87 Q 86 93 80 93 L 54 93 Q 48 93 48 87 Z" fill="#f79b48" opacity="0.85" />
+            <!-- Mini Cat Ears & Face inside Beaker -->
+            <polygon points="52,64 56,55 62,64" fill="#f79b48" />
+            <polygon points="72,64 78,55 82,64" fill="#f79b48" />
+            <circle cx="61" cy="75" r="1.8" fill="#3b2618" />
+            <circle cx="73" cy="75" r="1.8" fill="#3b2618" />
+            <path d="M 64 79 Q 67 82 70 79" fill="none" stroke="#3b2618" stroke-width="1.4" stroke-linecap="round" />
+            <line x1="80" y1="70" x2="86" y2="70" stroke="#53758b" stroke-width="1.3" />
+            <line x1="80" y1="78" x2="86" y2="78" stroke="#53758b" stroke-width="1.3" />
+            <line x1="80" y1="86" x2="86" y2="86" stroke="#53758b" stroke-width="1.3" />
+            <!-- Equation text -->
+            <text x="122" y="62" text-anchor="middle" font-size="9.5" font-weight="800" fill="#6b5848">STATE:</text>
+            <text x="122" y="76" text-anchor="middle" font-size="11" font-weight="900" fill="#e06522">100%</text>
+            <text x="122" y="89" text-anchor="middle" font-size="10" font-weight="800" fill="#e06522">LIQUID</text>
+            <text x="87" y="108" text-anchor="middle" font-size="8" font-weight="700" fill="#8b7968">De = τ / T &ll; 1 (Bingham Purr)</text>
+          </g>
+
+          <!-- Cute Potted Plant under Left Shelf -->
+          <g transform="translate(88, 488)">
+            <ellipse cx="0" cy="6" rx="34" ry="7" fill="rgba(55, 35, 18, 0.18)" />
+            <!-- Leaves -->
+            <path d="M -4 -36 C -28 -55 -42 -34 -24 -18 C -14 -10 -4 -22 -4 -36 Z" fill="#4d9b58" stroke="#284d2d" stroke-width="2.2" />
+            <path d="M 3 -38 C 28 -62 46 -38 25 -20 C 14 -10 3 -24 3 -38 Z" fill="#5cb068" stroke="#284d2d" stroke-width="2.2" />
+            <path d="M 0 -42 C -12 -74 14 -76 4 -42 Z" fill="#6bc277" stroke="#284d2d" stroke-width="2.2" />
+            <!-- Terracotta Pot -->
+            <polygon points="-22,-30 22,-30 16,4 -16,4" fill="#d97248" stroke="#3b2316" stroke-width="2.4" stroke-linejoin="round" />
+            <rect x="-25" y="-36" width="50" height="9" rx="3" fill="#e68259" stroke="#3b2316" stroke-width="2.4" />
+          </g>
+
+          <!-- Left High Wooden Cat Perch Shelf (Top at y = 232, x = 0..228) -->
+          <g id="left-shelf">
+            <!-- Wall Bracket Shadow -->
+            <path d="M 14 250 L 176 250 L 14 335 Z" fill="rgba(50,30,10,0.07)" />
+            <!-- Decorative Wooden Corbel Bracket -->
+            <path d="M 28 248 L 154 248 C 122 262 72 288 46 326 L 28 326 Z" fill="#b37840" stroke="#3b2314" stroke-width="2.6" stroke-linejoin="round" />
+            <circle cx="52" cy="268" r="5" fill="#8b5728" stroke="#3b2314" stroke-width="2" />
+            <!-- Main Shelf Plank -->
+            <path d="M -4 232 L 220 232 A 9 9 0 0 1 229 241 L 229 241 A 9 9 0 0 1 220 250 L -4 250 Z"
+                  fill="url(#wood-shelf-grad)" stroke="#3b2314" stroke-width="2.8" />
+            <!-- Wood Highlight Line -->
+            <line x1="2" y1="236" x2="218" y2="236" stroke="#f3cba0" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+          </g>
+
+          <!-- Brass Apparatus Supports (Back Hardware behind Glass & Cat) -->
+          <g id="brass-supports-back">
+            <!-- Neat Wall Mount Bracket 1 above (316, 186) - keeps glass bore crystal clear! -->
+            <rect x="307" y="154" width="18" height="12" rx="3" fill="url(#brass-grad)" stroke="#3b2314" stroke-width="2.2" />
+            <circle cx="316" cy="159" r="2.2" fill="#78350f" />
+
+            <!-- Floor Pedestal 2 under U-Bend (455, 430 -> 492) -->
+            <ellipse cx="455" cy="494" rx="40" ry="7" fill="rgba(45, 25, 10, 0.22)" />
+            <rect x="449" y="447" width="12" height="43" fill="url(#brass-grad)" stroke="#3b2314" stroke-width="2.4" />
+            <path d="M 421 492 Q 425 480 455 480 Q 485 480 489 492 Z" fill="url(#brass-grad)" stroke="#3b2314" stroke-width="2.4" />
+
+            <!-- Neat Wall Mount Bracket 3 above High Crest (575, 140) -->
+            <rect x="566" y="108" width="18" height="12" rx="3" fill="url(#brass-grad)" stroke="#3b2314" stroke-width="2.2" />
+            <circle cx="575" cy="113" r="2.2" fill="#78350f" />
+
+            <!-- Tall Brass Lab Stand 4 at Exit Straight (726, 350 -> 492) -->
+            <ellipse cx="726" cy="494" rx="42" ry="7" fill="rgba(45, 25, 10, 0.22)" />
+            <rect x="720" y="368" width="12" height="122" fill="url(#brass-grad)" stroke="#3b2314" stroke-width="2.4" />
+            <rect x="716" y="418" width="20" height="10" rx="3" fill="url(#brass-grad)" stroke="#3b2314" stroke-width="2.2" />
+            <path d="M 690 492 Q 695 479 726 479 Q 757 479 762 492 Z" fill="url(#brass-grad)" stroke="#3b2314" stroke-width="2.4" />
+          </g>
+
+          <!-- Right Plush Royal Cat Cushion (Center x = 885, Top surface y = 452) -->
+          <g id="right-cushion">
+            <!-- Floor Drop Shadow -->
+            <ellipse cx="885" cy="492" rx="108" ry="13" fill="rgba(45, 25, 10, 0.26)" />
+            <!-- Cushion Bolster Body -->
+            <path d="M 786 470
+                     C 782 446, 816 442, 885 442
+                     C 954 442, 988 446, 984 470
+                     C 981 489, 948 493, 885 493
+                     C 822 493, 789 489, 786 470 Z"
+                  fill="url(#cushion-grad)" stroke="#3b1d26" stroke-width="2.8" />
+            <!-- Plush Inner Sleeping Well -->
+            <ellipse cx="885" cy="454" rx="82" ry="12" fill="url(#cushion-rim-grad)" stroke="#7a1b2f" stroke-width="1.8" />
+            <!-- Golden Piping Cord & Tuft Stitches -->
+            <path d="M 790 468 C 815 480, 955 480, 980 468" fill="none" stroke="#f6c744" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="845" cy="455" r="2.2" fill="#7a1b2f" />
+            <circle cx="885" cy="456" r="2.2" fill="#7a1b2f" />
+            <circle cx="925" cy="455" r="2.2" fill="#7a1b2f" />
+            <!-- Cute Golden Tassel on Right Corner -->
+            <path d="M 982 468 Q 995 472 996 483" fill="none" stroke="#f6c744" stroke-width="3" stroke-linecap="round" />
+            <circle cx="996" cy="484" r="4" fill="#f6c744" stroke="#3b1d26" stroke-width="1.6" />
+          </g>
+        </g>
+
+        <!-- ==================== LAYER 1: GLASS TUBE BACK WALL ==================== -->
+        <g id="layer-glass-back">
+          <!-- Soft Wall Drop Shadow behind Glass Tube -->
+          <path id="glass-wall-shadow" d="" fill="none" stroke="rgba(55, 65, 80, 0.10)" stroke-width="44" stroke-linecap="round" />
+          <!-- Outer Translucent Glass Fill & Slate-Blue Cartoon Ink Contour -->
+          <path id="glass-outer-fill" d="" fill="url(#glass-body-grad)" stroke="#47697e" stroke-width="2.8" stroke-linejoin="round" />
+          <!-- Inner Glass Bore Subtle Edge (shows glass wall thickness) -->
+          <path id="glass-inner-bore" d="" fill="rgba(235, 251, 255, 0.16)" stroke="rgba(92, 144, 174, 0.38)" stroke-width="1.4" />
+          <!-- Back Half of 3D Funnel Rim & Exit Spout Rim -->
+          <path id="funnel-rim-back" d="" fill="none" stroke="#47697e" stroke-width="2.6" />
+          <path id="spout-rim-back" d="" fill="none" stroke="#47697e" stroke-width="2.4" />
+        </g>
+
+        <!-- ==================== LAYER 2: THE LIQUID CARTOON CAT ==================== -->
+        <g id="layer-cat">
+          <!-- Far-side Legs (behind body when solid/trotting/kicking) -->
+          <g id="cat-back-legs"></g>
+
+          <!-- DUAL-PASS SILHOUETTE MERGER: Pass 1 (Unified Outer Cartoon Ink Border) -->
+          <g id="cat-silhouette-outline" stroke-linejoin="round" stroke-linecap="round">
+            <path id="out-tail" d="" />
+            <path id="out-body" d="" />
+            <path id="out-meniscus" d="" />
+            <path id="out-puddle" d="" />
+            <path id="out-head" d="" />
+          </g>
+
+          <!-- DUAL-PASS SILHOUETTE MERGER: Pass 2 (Seamless Interior Fills & Clipped Markings) -->
+          <g id="cat-silhouette-fill">
+            <!-- Tail Fill & Stripes -->
+            <path id="fill-tail" d="" />
+            <g id="tail-markings" clip-path="url(#tail-ribbon-clip)"></g>
+
+            <!-- Body Ribbon Fill & Clipped Markings -->
+            <path id="fill-body" d="" />
+            <g id="body-markings" clip-path="url(#body-ribbon-clip)">
+              <path id="body-belly" d="" />
+              <g id="body-stripes"></g>
+              <path id="body-undershadow" d="" fill="rgba(35, 15, 5, 0.11)" />
+              <path id="body-liquid-gloss" d="" fill="none" stroke="#ffffff" stroke-linecap="round" />
+            </g>
+
+            <!-- Pouring Waterfall-to-Puddle Meniscus Bridge Fill -->
+            <path id="fill-meniscus" d="" />
+
+            <!-- Puddle / Reformed Sitting Body Fill & Clipped Markings -->
+            <path id="fill-puddle" d="" />
+            <g id="puddle-markings" clip-path="url(#puddle-blob-clip)">
+              <path id="puddle-belly" d="" />
+              <g id="puddle-stripes"></g>
+              <path id="puddle-undershadow" d="" fill="rgba(35, 15, 5, 0.11)" />
+              <path id="puddle-liquid-gloss" d="" fill="none" stroke="#ffffff" stroke-linecap="round" />
+            </g>
+
+            <!-- Head Dome Fill & Forehead Markings -->
+            <path id="fill-head" d="" />
+            <g id="head-markings" clip-path="url(#head-dome-clip)"></g>
+          </g>
+
+          <!-- Trailing Liquid Fur-Droplets & Puddle Splash Droplets -->
+          <g id="cat-droplets"></g>
+
+          <!-- Ears (Spine Head Ears & Puddle/Sitting Ears) -->
+          <g id="cat-ears"></g>
+
+          <!-- Near-side Legs & Cute Toe-Beans -->
+          <g id="cat-front-legs"></g>
+
+          <!-- Expressive Cartoon Face (Eyes, Dilating Pupils, Pink Nose, ω Mouth, Whiskers) -->
+          <g id="cat-face"></g>
+
+          <!-- Puddle / Reformed Cat Ears, Paws & Face -->
+          <g id="puddle-cat-details"></g>
+
+          <!-- Cartoon Action FX (Sniff puffs, Butt-wiggle lines, Funnel POP, Purr Sparkles, Click Meows) -->
+          <g id="cat-fx"></g>
+        </g>
+
+        <!-- ==================== LAYER 3: GLASS FRONT REFLECTIONS & CLAMPS ==================== -->
+        <g id="layer-glass-front" pointer-events="none">
+          <!-- Bright White Specular Glass Streaks (Over Cat!) -->
+          <path id="glass-gloss-primary" d="" fill="none" stroke="rgba(255, 255, 255, 0.82)" stroke-width="3.8"
+                stroke-linecap="round" stroke-dasharray="105 22 34 20 145 24" />
+          <path id="glass-gloss-secondary" d="" fill="none" stroke="rgba(205, 244, 255, 0.50)" stroke-width="2.0"
+                stroke-linecap="round" stroke-dasharray="70 30 120 26" />
+
+          <!-- Funnel & Spout Extra Flared Glass Gleam -->
+          <path d="M 247 156 Q 272 170 296 174" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3.6" stroke-linecap="round" />
+          <path d="M 758 338 Q 770 337 779 333" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="2.8" stroke-linecap="round" />
+
+          <!-- Front Half of 3D Funnel Rim & Exit Spout Rim (Cat passes THROUGH the ring!) -->
+          <path id="funnel-rim-front" d="" fill="none" stroke="rgba(71, 105, 126, 0.56)" stroke-width="2.6" />
+          <path id="funnel-rim-front-hi" d="" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.4" />
+          <path id="spout-rim-front" d="" fill="none" stroke="rgba(71, 105, 126, 0.52)" stroke-width="2.3" />
+          <path id="spout-rim-front-hi" d="" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.2" />
+
+          <!-- Graduated Volume Markings on Vertical Siphon Climb (x = 515) -->
+          <g id="glass-graduations"></g>
+
+          <!-- Front Brass Clamp Collars Wrapping OVER the Glass Tube -->
+          <g id="brass-clamps-front">
+            <!-- Clamp 1: Horizontal Entry Neck (x = 316, y = 186) -->
+            <rect x="311" y="164" width="10" height="44" rx="3.5" fill="url(#brass-v-grad)" stroke="#3b2314" stroke-width="2.2" />
+            <circle cx="316" cy="171" r="1.8" fill="#fef3c7" />
+            <circle cx="316" cy="201" r="1.8" fill="#78350f" />
+
+            <!-- Clamp 2: Bottom U-Bend (x = 455, y = 430) -->
+            <rect x="450" y="408" width="10" height="44" rx="3.5" fill="url(#brass-v-grad)" stroke="#3b2314" stroke-width="2.2" />
+            <circle cx="455" cy="415" r="1.8" fill="#fef3c7" />
+            <circle cx="455" cy="445" r="1.8" fill="#78350f" />
+
+            <!-- Clamp 3: Top Siphon Arch (x = 575, y = 140) -->
+            <rect x="570" y="118" width="10" height="44" rx="3.5" fill="url(#brass-v-grad)" stroke="#3b2314" stroke-width="2.2" />
+            <circle cx="575" cy="125" r="1.8" fill="#fef3c7" />
+            <circle cx="575" cy="155" r="1.8" fill="#78350f" />
+
+            <!-- Clamp 4: Exit Spout Neck (x = 726, y = 350) -->
+            <rect x="721" y="328" width="10" height="44" rx="3.5" fill="url(#brass-v-grad)" stroke="#3b2314" stroke-width="2.2" />
+            <circle cx="726" cy="335" r="1.8" fill="#fef3c7" />
+            <circle cx="726" cy="365" r="1.8" fill="#78350f" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="controls-bar">
+      <div class="timeline-row">
+        <button class="btn primary" id="btn-play" type="button" aria-label="Play or Pause">
+          <span id="play-icon">&#10074;&#10074;</span>
+          <span id="play-text">Pause</span>
+        </button>
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" min="0" max="1" step="0.0005" value="0" aria-label="Animation timeline" />
+        </div>
+      </div>
+
+      <div class="options-row">
+        <div class="control-cluster" id="coat-buttons">
+          <span class="cluster-label">Cat Coat:</span>
+          <button class="btn active" type="button" data-coat="marmalade">
+            <span class="swatch" style="background:#ff9638"></span>Marmalade
+          </button>
+          <button class="btn" type="button" data-coat="mochi">
+            <span class="swatch" style="background:linear-gradient(135deg,#fff8ee 40%,#f2832c 41%,#f2832c 70%,#3b302c 71%)"></span>Mochi
+          </button>
+          <button class="btn" type="button" data-coat="boba">
+            <span class="swatch" style="background:linear-gradient(135deg,#2e313d 55%,#f8fafc 56%)"></span>Boba
+          </button>
+          <button class="btn" type="button" data-coat="blueberry">
+            <span class="swatch" style="background:#7d90aa"></span>Blueberry
+          </button>
+        </div>
+
+        <div class="control-cluster" id="speed-buttons">
+          <span class="cluster-label">Speed:</span>
+          <button class="btn" type="button" data-speed="0.25">0.25&times;</button>
+          <button class="btn" type="button" data-speed="0.5">0.5&times;</button>
+          <button class="btn active" type="button" data-speed="1">1&times;</button>
+          <button class="btn" type="button" data-speed="1.5">1.5&times;</button>
+        </div>
+
+        <span class="hint-text">Drag slider to push/pull cat through tube &middot; Click stage to meow!</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =========================================================================
+      // 1. MATH & SVG PATH UTILITIES
+      // =========================================================================
+      const TAU = Math.PI * 2;
+      const HALF_PI = Math.PI / 2;
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const smootherstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * t * (t * (t * 6 - 15) + 10);
+      };
+      const easeInOutCubic = (t) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const fmt = (n) => n.toFixed(2);
+
+      // Convert dense polyline points into a silky-smooth Catmull-Rom Cubic Bezier SVG path
+      function smoothOpenPath(pts, movePrefix = true) {
+        const n = pts.length;
+        if (n === 0) return "";
+        if (n === 1) return `${movePrefix ? "M" : "L"} ${fmt(pts[0].x)} ${fmt(pts[0].y)}`;
+        let d = `${movePrefix ? "M" : "L"} ${fmt(pts[0].x)} ${fmt(pts[0].y)}`;
+        if (n === 2) {
+          return d + ` L ${fmt(pts[1].x)} ${fmt(pts[1].y)}`;
+        }
+        const tension = 1 / 6;
+        for (let i = 0; i < n - 1; i++) {
+          const p0 = pts[i === 0 ? 0 : i - 1];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[i + 2 < n ? i + 2 : n - 1];
+          const c1x = p1.x + (p2.x - p0.x) * tension;
+          const c1y = p1.y + (p2.y - p0.y) * tension;
+          const c2x = p2.x - (p3.x - p1.x) * tension;
+          const c2y = p2.y - (p3.y - p1.y) * tension;
+          d += ` C ${fmt(c1x)} ${fmt(c1y)}, ${fmt(c2x)} ${fmt(c2y)}, ${fmt(p2.x)} ${fmt(p2.y)}`;
+        }
+        return d;
+      }
+
+      function smoothClosedPath(pts) {
+        const n = pts.length;
+        if (n < 3) return "";
+        let d = `M ${fmt(pts[0].x)} ${fmt(pts[0].y)}`;
+        const tension = 1 / 6;
+        for (let i = 0; i < n; i++) {
+          const p0 = pts[(i - 1 + n) % n];
+          const p1 = pts[i];
+          const p2 = pts[(i + 1) % n];
+          const p3 = pts[(i + 2) % n];
+          const c1x = p1.x + (p2.x - p0.x) * tension;
+          const c1y = p1.y + (p2.y - p0.y) * tension;
+          const c2x = p2.x - (p3.x - p1.x) * tension;
+          const c2y = p2.y - (p3.y - p1.y) * tension;
+          d += ` C ${fmt(c1x)} ${fmt(c1y)}, ${fmt(c2x)} ${fmt(c2y)}, ${fmt(p2.x)} ${fmt(p2.y)}`;
+        }
+        return d + " Z";
+      }
+
+      // Build a smooth closed ribbon around spine samples [{x, y, tx, ty, nx, ny, rTop, rBot}]
+      // with rounded semicircular meniscus caps at both ends!
+      function buildRibbonPath(samples, capFrontScale = 0.95, capBackScale = 0.95) {
+        const n = samples.length;
+        if (n < 2) return "";
+
+        const upper = [];
+        const lower = [];
+        for (let i = 0; i < n; i++) {
+          const s = samples[i];
+          upper.push({
+            x: s.x - s.nx * s.rTop,
+            y: s.y - s.ny * s.rTop
+          });
+          lower.push({
+            x: s.x + s.nx * s.rBot,
+            y: s.y + s.ny * s.rBot
+          });
+        }
+
+        const first = samples[0];
+        const last = samples[n - 1];
+        const uLast = upper[n - 1];
+        const lLast = lower[n - 1];
+        const uFirst = upper[0];
+        const lFirst = lower[0];
+
+        let d = smoothOpenPath(upper, true);
+
+        // Rounded front meniscus cap (from uLast around +T to lLast)
+        const rFront = 0.5 * (last.rTop + last.rBot) * capFrontScale;
+        const fMidX = 0.5 * (uLast.x + lLast.x) + last.tx * rFront;
+        const fMidY = 0.5 * (uLast.y + lLast.y) + last.ty * rFront;
+        const k = 0.55228;
+        d += ` C ${fmt(uLast.x + last.tx * rFront * k)} ${fmt(uLast.y + last.ty * rFront * k)},` +
+             ` ${fmt(fMidX - last.nx * last.rTop * k)} ${fmt(fMidY - last.ny * last.rTop * k)},` +
+             ` ${fmt(fMidX)} ${fmt(fMidY)}`;
+        d += ` C ${fmt(fMidX + last.nx * last.rBot * k)} ${fmt(fMidY + last.ny * last.rBot * k)},` +
+             ` ${fmt(lLast.x + last.tx * rFront * k)} ${fmt(lLast.y + last.ty * rFront * k)},` +
+             ` ${fmt(lLast.x)} ${fmt(lLast.y)}`;
+
+        // Lower edge backwards
+        const lowerRev = lower.slice().reverse();
+        d += " " + smoothOpenPath(lowerRev, false);
+
+        // Rounded rear meniscus cap (from lFirst around -T to uFirst)
+        const rBack = 0.5 * (first.rTop + first.rBot) * capBackScale;
+        const bMidX = 0.5 * (uFirst.x + lFirst.x) - first.tx * rBack;
+        const bMidY = 0.5 * (uFirst.y + lFirst.y) - first.ty * rBack;
+        d += ` C ${fmt(lFirst.x - first.tx * rBack * k)} ${fmt(lFirst.y - first.ty * rBack * k)},` +
+             ` ${fmt(bMidX + first.nx * first.rBot * k)} ${fmt(bMidY + first.ny * first.rBot * k)},` +
+             ` ${fmt(bMidX)} ${fmt(bMidY)}`;
+        d += ` C ${fmt(bMidX - first.nx * first.rTop * k)} ${fmt(bMidY - first.ny * first.rTop * k)},` +
+             ` ${fmt(uFirst.x - first.tx * rBack * k)} ${fmt(uFirst.y - first.ty * rBack * k)},` +
+             ` ${fmt(uFirst.x)} ${fmt(uFirst.y)} Z`;
+
+        return d;
+      }
+
+      // =========================================================================
+      // 2. CAT COAT THEMES
+      // =========================================================================
+      const COATS = {
+        marmalade: {
+          name: "Marmalade",
+          pattern: "tabby",
+          main: "#ff9638",
+          secondary: "#e8781e",
+          stripe: "#cc5810",
+          belly: "#fff1d6",
+          outline: "#3b2214",
+          innerEar: "#ff9eb2",
+          nose: "#ff7894",
+          beans: "#ff8fa6",
+          eye: "#44b852",
+          pawSock: null
+        },
+        mochi: {
+          name: "Mochi",
+          pattern: "calico",
+          main: "#fff8ee",
+          secondary: "#f2832c",
+          stripe: "#f2832c",
+          stripeAlt: "#3b302c",
+          belly: "#ffffff",
+          outline: "#2e211b",
+          innerEar: "#ffa3b5",
+          nose: "#ff839b",
+          beans: "#ff96ab",
+          eye: "#e39b14",
+          pawSock: null
+        },
+        boba: {
+          name: "Boba",
+          pattern: "tuxedo",
+          main: "#313442",
+          secondary: "#232530",
+          stripe: "#232530",
+          belly: "#f8fafc",
+          outline: "#161821",
+          innerEar: "#ff96ab",
+          nose: "#ff849c",
+          beans: "#ff96ab",
+          eye: "#9be02b",
+          pawSock: "#f8fafc"
+        },
+        blueberry: {
+          name: "Blueberry",
+          pattern: "tabby",
+          main: "#8093ad",
+          secondary: "#687b95",
+          stripe: "#4d5e76",
+          belly: "#edf2f8",
+          outline: "#212936",
+          innerEar: "#f09cb0",
+          nose: "#e8879e",
+          beans: "#f09cb0",
+          eye: "#f4a118",
+          pawSock: null
+        }
+      };
+
+      let currentCoatKey = "marmalade";
+      let coat = COATS[currentCoatKey];
+
+      // =========================================================================
+      // 3. MASTER CURVE (SHELF -> FUNNEL -> GLASS SIPHON -> WATERFALL POUR)
+      // =========================================================================
+      // Exact C1 piecewise arc-line + parabolic pour Bezier curve
+      const segments = [];
+      let totalArcLen = 0;
+
+      function addLineSeg(x0, y0, x1, y1, tag) {
+        const len = Math.hypot(x1 - x0, y1 - y0);
+        const theta = Math.atan2(y1 - y0, x1 - x0);
+        segments.push({
+          type: "line",
+          tag,
+          s0: totalArcLen,
+          s1: totalArcLen + len,
+          len,
+          x0, y0, x1, y1, theta
+        });
+        totalArcLen += len;
+      }
+
+      // dir = +1 for CW (phi increasing), -1 for CCW (phi decreasing) in SVG y-down coords
+      function addArcSeg(cx, cy, R, phi0, phi1, dir, tag) {
+        const dPhi = Math.abs(phi1 - phi0);
+        const len = R * dPhi;
+        segments.push({
+          type: "arc",
+          tag,
+          s0: totalArcLen,
+          s1: totalArcLen + len,
+          len,
+          cx, cy, R, phi0, phi1, dir
+        });
+        totalArcLen += len;
+      }
+
+      function addBezierSeg(p0, c1, c2, p3, tag) {
+        const N = 240;
+        const lut = [{ s: 0, x: p0.x, y: p0.y, theta: 0 }];
+        let prevX = p0.x;
+        let prevY = p0.y;
+        let acc = 0;
+        for (let i = 1; i <= N; i++) {
+          const u = i / N;
+          const v = 1 - u;
+          const x = v * v * v * p0.x + 3 * v * v * u * c1.x + 3 * v * u * u * c2.x + u * u * u * p3.x;
+          const y = v * v * v * p0.y + 3 * v * v * u * c1.y + 3 * v * u * u * c2.y + u * u * u * p3.y;
+          const dx = 3 * v * v * (c1.x - p0.x) + 6 * v * u * (c2.x - c1.x) + 3 * u * u * (p3.x - c2.x);
+          const dy = 3 * v * v * (c1.y - p0.y) + 6 * v * u * (c2.y - c1.y) + 3 * u * u * (p3.y - c2.y);
+          acc += Math.hypot(x - prevX, y - prevY);
+          lut.push({ s: acc, x, y, theta: Math.atan2(dy, dx) });
+          prevX = x;
+          prevY = y;
+        }
+        lut[0].theta = Math.atan2(c1.y - p0.y, c1.x - p0.x);
+        segments.push({
+          type: "bezier",
+          tag,
+          s0: totalArcLen,
+          s1: totalArcLen + acc,
+          len: acc,
+          lut
+        });
+        totalArcLen += acc;
+      }
+
+      // Build Master Trajectory:
+      // 0. Approach & Wooden Shelf (x: -140 -> 242, y = 186)
+      addLineSeg(-140, 186, 242, 186, "shelf");
+      const S_FUNNEL_MOUTH = totalArcLen; // 382
+
+      // 1. Flared Glass Funnel Taper (x: 242 -> 298, y = 186)
+      addLineSeg(242, 186, 298, 186, "funnel");
+      const S_TUBE_ENTRY = totalArcLen; // 438
+
+      // 2. Top Horizontal Entry Straight (x: 298 -> 335, y = 186)
+      addLineSeg(298, 186, 335, 186, "tube");
+
+      // 3. Bend 1: 90° CW Turn Downward
+      addArcSeg(335, 246, 60, -HALF_PI, 0, +1, "tube");
+
+      // 4. Drop 1: Vertical Straight Down
+      addLineSeg(395, 246, 395, 370, "tube");
+
+      // 5. Bend 2: 180° CCW Deep U-Trap
+      addArcSeg(455, 370, 60, Math.PI, 0, -1, "tube");
+      const S_CLIMB_START = totalArcLen;
+
+      // 6. Vertical Graduated Siphon Climb Upward
+      addLineSeg(515, 370, 515, 200, "tube");
+      const S_CLIMB_END = totalArcLen;
+
+      // 7. Bend 3: 180° CW High Arch
+      addArcSeg(575, 200, 60, -Math.PI, 0, +1, "tube");
+
+      // 8. Drop 2: Vertical Descent
+      addLineSeg(635, 200, 635, 290, "tube");
+
+      // 9. Bend 4: 90° CCW Turn into Horizontal Exit
+      addArcSeg(695, 290, 60, Math.PI, HALF_PI, -1, "tube");
+
+      // 10a. Exit Straight
+      addLineSeg(695, 350, 758, 350, "tube");
+      const S_NOZZLE_FLARE = totalArcLen;
+
+      // 10b. Exit Spout Flare
+      addLineSeg(758, 350, 782, 350, "spout");
+      const S_SPOUT_EXIT = totalArcLen;
+
+      // 11. Parabolic Waterfall Pour Arc into Plush Cushion (885, 452)
+      addBezierSeg(
+        { x: 782, y: 350 },
+        { x: 838, y: 350 },
+        { x: 876, y: 392 },
+        { x: 885, y: 452 },
+        "pour"
+      );
+      const S_PUDDLE_HIT = totalArcLen;
+
+      // Evaluate Master Curve at arbitrary arc-length s
+      function sampleMasterCurve(s) {
+        if (s <= 0) {
+          const seg0 = segments[0];
+          return {
+            x: seg0.x0 + s,
+            y: seg0.y0,
+            theta: 0,
+            tx: 1, ty: 0,
+            nx: 0, ny: 1
+          };
+        }
+        if (s >= totalArcLen) {
+          const last = segments[segments.length - 1];
+          const endPt = last.lut[last.lut.length - 1];
+          const ds = s - totalArcLen;
+          const tx = Math.cos(endPt.theta);
+          const ty = Math.sin(endPt.theta);
+          return {
+            x: endPt.x + tx * ds,
+            y: endPt.y + ty * ds,
+            theta: endPt.theta,
+            tx, ty,
+            nx: -ty, ny: tx
+          };
+        }
+
+        // Binary/linear search across the 13 segments
+        let seg = segments[0];
+        for (let i = 0; i < segments.length; i++) {
+          if (s <= segments[i].s1 || i === segments.length - 1) {
+            seg = segments[i];
+            break;
+          }
+        }
+
+        const localS = clamp(s - seg.s0, 0, seg.len);
+        const f = seg.len > 0 ? localS / seg.len : 0;
+        let x, y, theta;
+
+        if (seg.type === "line") {
+          x = lerp(seg.x0, seg.x1, f);
+          y = lerp(seg.y0, seg.y1, f);
+          theta = seg.theta;
+        } else if (seg.type === "arc") {
+          const phi = lerp(seg.phi0, seg.phi1, f);
+          x = seg.cx + seg.R * Math.cos(phi);
+          y = seg.cy + seg.R * Math.sin(phi);
+          theta = seg.dir > 0 ? phi + HALF_PI : phi - HALF_PI;
+        } else {
+          // Bezier LUT interpolation
+          const lut = seg.lut;
+          let lo = 0;
+          let hi = lut.length - 1;
+          while (hi - lo > 1) {
+            const mid = (lo + hi) >> 1;
+            if (lut[mid].s <= localS) lo = mid;
+            else hi = mid;
+          }
+          const span = lut[hi].s - lut[lo].s || 1;
+          const alpha = (localS - lut[lo].s) / span;
+          x = lerp(lut[lo].x, lut[hi].x, alpha);
+          y = lerp(lut[lo].y, lut[hi].y, alpha);
+          theta = lerp(lut[lo].theta, lut[hi].theta, alpha);
+        }
+
+        const tx = Math.cos(theta);
+        const ty = Math.sin(theta);
+        return { x, y, theta, tx, ty, nx: -ty, ny: tx };
+      }
+
+      // Inner & Outer Glass Tube Radii along [S_FUNNEL_MOUTH .. S_SPOUT_EXIT]
+      const TUBE_INNER_R = 15.0;
+      const TUBE_OUTER_R = 19.6;
+
+      function glassInnerRadius(s) {
+        if (s < S_FUNNEL_MOUTH) return 38.0;
+        if (s < S_TUBE_ENTRY) {
+          const f = (s - S_FUNNEL_MOUTH) / (S_TUBE_ENTRY - S_FUNNEL_MOUTH);
+          // Smooth bell flare from 37.5 down to 15.0
+          return TUBE_INNER_R + 22.5 * 0.5 * (1 + Math.cos(Math.PI * f));
+        }
+        if (s <= S_NOZZLE_FLARE) return TUBE_INNER_R;
+        if (s <= S_SPOUT_EXIT) {
+          const f = (s - S_NOZZLE_FLARE) / (S_SPOUT_EXIT - S_NOZZLE_FLARE);
+          return TUBE_INNER_R + 5.8 * (1 - Math.cos(HALF_PI * f));
+        }
+        return 20.8;
+      }
+
+      function glassOuterRadius(s) {
+        return glassInnerRadius(s) + (TUBE_OUTER_R - TUBE_INNER_R);
+      }
+
+      // Confining liquid radius along the entire trajectory
+      function pipeConfiningRadius(s) {
+        if (s < S_FUNNEL_MOUTH - 4) return 999;
+        if (s < S_FUNNEL_MOUTH) {
+          // Gentle lead-in right at funnel lip
+          const f = (s - (S_FUNNEL_MOUTH - 4)) / 4;
+          return lerp(60, 36.8, f);
+        }
+        if (s <= S_NOZZLE_FLARE) {
+          return glassInnerRadius(s) - 0.55; // 14.45px snug inside 15.0px bore!
+        }
+        if (s <= S_SPOUT_EXIT) {
+          // Liquid jet detaches smoothly inside flared spout without expanding to 20px
+          const f = (s - S_NOZZLE_FLARE) / (S_SPOUT_EXIT - S_NOZZLE_FLARE);
+          return lerp(14.45, 13.6, f);
+        }
+        // Falling parabolic waterfall stream narrows slightly under gravity acceleration
+        const pourFrac = clamp((s - S_SPOUT_EXIT) / (S_PUDDLE_HIT - S_SPOUT_EXIT), 0, 1);
+        return lerp(13.6, 10.6, Math.sqrt(pourFrac));
+      }
+
+      // =========================================================================
+      // 4. BUILD STATIC PROCEDURAL GLASS TUBE & GRADUATIONS
+      // =========================================================================
+      function initGlassTubeGeometry() {
+        const N = 260;
+        const outerUpper = [];
+        const outerLower = [];
+        const innerUpper = [];
+        const innerLower = [];
+        const centerPts = [];
+        const glossPrimary = [];
+        const glossSecondary = [];
+
+        for (let i = 0; i <= N; i++) {
+          const s = lerp(S_FUNNEL_MOUTH, S_SPOUT_EXIT, i / N);
+          const p = sampleMasterCurve(s);
+          const rIn = glassInnerRadius(s);
+          const rOut = glassOuterRadius(s);
+
+          centerPts.push({ x: p.x, y: p.y });
+          outerUpper.push({ x: p.x - p.nx * rOut, y: p.y - p.ny * rOut });
+          outerLower.push({ x: p.x + p.nx * rOut, y: p.y + p.ny * rOut });
+          innerUpper.push({ x: p.x - p.nx * rIn, y: p.y - p.ny * rIn });
+          innerLower.push({ x: p.x + p.nx * rIn, y: p.y + p.ny * rIn });
+
+          if (i >= 10 && i <= N - 6) {
+            glossPrimary.push({
+              x: p.x - p.nx * (rIn * 0.66),
+              y: p.y - p.ny * (rIn * 0.66)
+            });
+            glossSecondary.push({
+              x: p.x + p.nx * (rIn * 0.72),
+              y: p.y + p.ny * (rIn * 0.72)
+            });
+          }
+        }
+
+        const outerClosed =
+          smoothOpenPath(outerUpper, true) +
+          " " +
+          smoothOpenPath(outerLower.slice().reverse(), false) +
+          " Z";
+
+        const innerClosed =
+          smoothOpenPath(innerUpper, true) +
+          " " +
+          smoothOpenPath(innerLower.slice().reverse(), false) +
+          " Z";
+
+        // Wall shadow offset slightly down-right
+        const shadowPts = centerPts.map((pt) => ({ x: pt.x + 6, y: pt.y + 10 }));
+        document.getElementById("glass-wall-shadow").setAttribute("d", smoothOpenPath(shadowPts, true));
+        document.getElementById("glass-outer-fill").setAttribute("d", outerClosed);
+        document.getElementById("glass-inner-bore").setAttribute("d", innerClosed);
+        document.getElementById("glass-gloss-primary").setAttribute("d", smoothOpenPath(glossPrimary, true));
+        document.getElementById("glass-gloss-secondary").setAttribute("d", smoothOpenPath(glossSecondary, true));
+
+        // 3D Elliptical Glass Rims:
+        // Entrance Funnel at (242, 186), ry = 42.1, rx = 7.5
+        // Left arc (far rim) goes behind cat; Right arc (near rim) goes in front of cat!
+        const fCx = 242, fCy = 186, fRx = 7.5, fRy = 42.1;
+        document.getElementById("funnel-rim-back").setAttribute(
+          "d",
+          `M ${fCx} ${fCy - fRy} A ${fRx} ${fRy} 0 0 0 ${fCx} ${fCy + fRy}`
+        );
+        const funnelFrontD = `M ${fCx} ${fCy - fRy} A ${fRx} ${fRy} 0 0 1 ${fCx} ${fCy + fRy}`;
+        document.getElementById("funnel-rim-front").setAttribute("d", funnelFrontD);
+        document.getElementById("funnel-rim-front-hi").setAttribute("d", funnelFrontD);
+
+        // Exit Spout at (782, 350), ry = 25.4, rx = 5.5
+        // Right arc (far rim) goes behind pouring stream; Left arc (near rim) goes in front!
+        const sCx = 782, sCy = 350, sRx = 5.5, sRy = 25.4;
+        document.getElementById("spout-rim-back").setAttribute(
+          "d",
+          `M ${sCx} ${sCy - sRy} A ${sRx} ${sRy} 0 0 1 ${sCx} ${sCy + sRy}`
+        );
+        const spoutFrontD = `M ${sCx} ${sCy - sRy} A ${sRx} ${sRy} 0 0 0 ${sCx} ${sCy + sRy}`;
+        document.getElementById("spout-rim-front").setAttribute("d", spoutFrontD);
+        document.getElementById("spout-rim-front-hi").setAttribute("d", spoutFrontD);
+
+        // Graduated Cylinder Ticks on Vertical Siphon Column (x = 515, y = 356 -> 212)
+        const gradGroup = document.getElementById("glass-graduations");
+        const majorLabels = [
+          { y: 350, text: "250 mL" },
+          { y: 306, text: "500 mL" },
+          { y: 262, text: "750 mL" },
+          { y: 218, text: "1 CAT" }
+        ];
+        let gradHTML = "";
+        for (let y = 361; y >= 207; y -= 11) {
+          const major = majorLabels.find((m) => Math.abs(m.y - y) < 3);
+          const x0 = 499;
+          const x1 = major ? 509 : 505.5;
+          const sw = major ? 2.0 : 1.3;
+          gradHTML += `<line class="grad-tick" data-y="${y}" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#3e6076" stroke-width="${sw}" stroke-linecap="round" opacity="0.78" />`;
+          if (major) {
+            const isCatUnit = major.text === "1 CAT";
+            gradHTML += `<text class="grad-label" data-y="${y}" x="492" y="${y + 3.5}" text-anchor="end" font-size="${isCatUnit ? 10.5 : 9.2}" font-weight="800" fill="${isCatUnit ? "#c95014" : "#3b5b70"}" opacity="0.88">${major.text}</text>`;
+          }
+        }
+        gradGroup.innerHTML = gradHTML;
+      }
+
+      initGlassTubeGeometry();
+
+      // =========================================================================
+      // 5. DOM REFERENCES FOR FAST 60FPS UPDATES
+      // =========================================================================
+      const elPhaseLabel = document.getElementById("phase-label");
+      const elScrubber = document.getElementById("scrubber");
+      const elBackLegs = document.getElementById("cat-back-legs");
+      const elFrontLegs = document.getElementById("cat-front-legs");
+      const elSilhouetteOutline = document.getElementById("cat-silhouette-outline");
+
+      const elOutTail = document.getElementById("out-tail");
+      const elOutBody = document.getElementById("out-body");
+      const elOutMeniscus = document.getElementById("out-meniscus");
+      const elOutPuddle = document.getElementById("out-puddle");
+      const elOutHead = document.getElementById("out-head");
+
+      const elFillTail = document.getElementById("fill-tail");
+      const elTailMarkings = document.getElementById("tail-markings");
+      const elClipTail = document.getElementById("clip-tail-path");
+
+      const elFillBody = document.getElementById("fill-body");
+      const elClipBody = document.getElementById("clip-body-path");
+      const elBodyBelly = document.getElementById("body-belly");
+      const elBodyStripes = document.getElementById("body-stripes");
+      const elBodyUndershadow = document.getElementById("body-undershadow");
+      const elBodyLiquidGloss = document.getElementById("body-liquid-gloss");
+
+      const elFillMeniscus = document.getElementById("fill-meniscus");
+
+      const elFillPuddle = document.getElementById("fill-puddle");
+      const elClipPuddle = document.getElementById("clip-puddle-path");
+      const elPuddleBelly = document.getElementById("puddle-belly");
+      const elPuddleStripes = document.getElementById("puddle-stripes");
+      const elPuddleUndershadow = document.getElementById("puddle-undershadow");
+      const elPuddleLiquidGloss = document.getElementById("puddle-liquid-gloss");
+
+      const elFillHead = document.getElementById("fill-head");
+      const elClipHead = document.getElementById("clip-head-path");
+      const elHeadMarkings = document.getElementById("head-markings");
+
+      const elDroplets = document.getElementById("cat-droplets");
+      const elEars = document.getElementById("cat-ears");
+      const elFace = document.getElementById("cat-face");
+      const elPuddleDetails = document.getElementById("puddle-cat-details");
+      const elFx = document.getElementById("cat-fx");
+
+      const gradTicks = Array.from(document.querySelectorAll(".grad-tick"));
+      const gradLabels = Array.from(document.querySelectorAll(".grad-label"));
+
+      // Click-triggered floating meow particles
+      const clickMeows = [];
+
+      // =========================================================================
+      // 6. CAT TIMELINE & SOLID/LIQUID PHYSICS ENGINE
+      // =========================================================================
+      const LOOP_SECONDS = 10.5;
+      const REST_SPINE_LEN = 66; // Compact chonky solid spine (rump to neck/head center)
+      const AREA_EXPONENT = 1.88; // Boosts 26px->14.45px compression into ~260px liquid noodle!
+
+      // Natural plump cat cross-section profile R_rest(u) for u in [0 (rump) .. 1 (head/neck)]
+      function restCatRadius(u) {
+        // Plump rounded rump & belly peaking around u = 0.38 (R ~ 27.5), tapering at neck u = 0.85 (R ~ 20.5)
+        const arch = Math.sin(Math.PI * clamp(u * 0.82 + 0.12, 0.05, 0.95));
+        return 19.5 + 8.6 * arch;
+      }
+
+      // Compute head arc-length s_head(t) and narrative phase metadata for normalized t in [0, 1]
+      function evaluateTimeline(t) {
+        let sHead = 0;
+        let phaseText = "";
+        let trotAmp = 0;
+        let sniffAmt = 0;
+        let wiggleAmt = 0;
+        let crouchY = 0;
+        let hopY = 0;
+
+        if (t < 0.105) {
+          // Phase 1a: Bouncy cartoon trot onto left wooden perch
+          const p = t / 0.105;
+          const eased = 1 - Math.pow(1 - p, 1.35);
+          sHead = lerp(35, 344, eased); // x_head: -105 -> 204
+          trotAmp = 1 - smoothstep(0.80, 1.0, p);
+          hopY = -Math.abs(Math.sin(p * Math.PI * 5)) * 5.5 * trotAmp;
+          phaseText = "Phase 1 · Trotting onto the Perch";
+        } else if (t < 0.205) {
+          // Phase 1b: Curious sniff right up to the flared glass funnel mouth (s_funnel = 382)
+          const p = (t - 0.105) / 0.100;
+          sniffAmt = Math.sin(p * Math.PI);
+          const lean = smoothstep(0.0, 0.35, p) * (1 - 0.2 * smoothstep(0.75, 1.0, p));
+          sHead = 334 + 8 * lean + 2.0 * Math.sin(p * Math.PI * 4) * sniffAmt;
+          crouchY = 2.0 * lean;
+          phaseText = "Phase 1 · Curious Funnel Sniff";
+        } else if (t < 0.285) {
+          // Phase 2: Classic cat butt-wiggle pounce anticipation!
+          const p = (t - 0.205) / 0.080;
+          const backUp = smoothstep(0.0, 0.35, p);
+          sHead = lerp(340, 328, backUp);
+          wiggleAmt = Math.sin(p * Math.PI);
+          crouchY = 11.5 * smoothstep(0.0, 0.4, p);
+          phaseText = "Phase 2 · Butt-Wiggle Launch Prep!";
+        } else if (t < 0.395) {
+          // Phase 3: Pounce & Funnel Compression Slurp!
+          const p = (t - 0.285) / 0.110;
+          const leap = Math.pow(p, 1.25);
+          sHead = lerp(328, 725, leap);
+          // Initial upward leap arc before entering funnel
+          hopY = -12 * Math.sin(clamp(p / 0.35, 0, 1) * Math.PI);
+          crouchY = 11.5 * (1 - smoothstep(0.0, 0.22, p));
+          phaseText = "Phase 3 · Funnel Squeeze & Slurp!";
+        } else if (t < 0.650) {
+          // Phase 4: 100% Liquid Cat Flowing Through the Glass Siphon!
+          const p = (t - 0.395) / 0.255;
+          // Gentle natural siphon rhythm (swoosh down U-bend, steady graduated climb, swoosh over top arch)
+          const flow = p + 0.022 * Math.sin(p * TAU * 1.5);
+          sHead = lerp(725, S_PUDDLE_HIT, clamp(flow, 0, 1));
+          phaseText = "Phase 4 · 100% Liquid Siphon Flow";
+        } else if (t < 0.795) {
+          // Phase 5: Pouring Out of Spout into a Melted Cat Puddle!
+          const p = (t - 0.650) / 0.145;
+          sHead = lerp(S_PUDDLE_HIT, S_PUDDLE_HIT + 360, p);
+          phaseText = "Phase 5 · Pouring into a Cat Puddle!";
+        } else if (t < 0.830) {
+          // Phase 5b: Pure Melted Cat Puddle Beat
+          sHead = S_PUDDLE_HIT + 370;
+          phaseText = "Phase 5 · Melted Liquid Puddle (- ω -)";
+        } else if (t < 0.925) {
+          // Phase 6: Surface-Tension "Floof Pop!" Spring Reformation
+          sHead = S_PUDDLE_HIT + 380;
+          phaseText = "Phase 6 · Surface-Tension Floof Pop!";
+        } else {
+          // Phase 7: Joyful Bound Off Cushion to Loop Seamlessly
+          sHead = S_PUDDLE_HIT + 380;
+          phaseText = "Phase 7 · Happy Reset Bound!";
+        }
+
+        return { sHead, phaseText, trotAmp, sniffAmt, wiggleAmt, crouchY, hopY };
+      }
+
+      // Apply posture Y-offset on the wooden shelf, tapering smoothly to 0 inside the glass funnel
+      function sampleCatCurve(s, shelfOffsetY, wiggleRumpY = 0) {
+        const base = sampleMasterCurve(s);
+        // Taper all posture vertical offsets cleanly to zero before the funnel mouth (s = 382)
+        const freeWeight = 1 - smoothstep(S_FUNNEL_MOUTH - 36, S_FUNNEL_MOUTH - 3, s);
+        const yOff = (shelfOffsetY + wiggleRumpY) * freeWeight;
+        return {
+          s,
+          x: base.x,
+          y: base.y + yOff,
+          theta: base.theta,
+          tx: base.tx,
+          ty: base.ty,
+          nx: base.nx,
+          ny: base.ny,
+          freeWeight
+        };
+      }
+
+      // Integrate spine backwards from sHead across K slices (u = 1 down to u = 0)
+      // conserving cartoon volume: ds/du = REST_SPINE_LEN * (R_rest(u) / r(s))^AREA_EXPONENT
+      function integrateCatSpine(sHead, t, state) {
+        const K = 45; // u_i = i / (K - 1), i = 0 (rump) .. K-1 (neck/head front)
+        const du = 1 / (K - 1);
+        const slices = new Array(K);
+
+        // How compressed is the front of the cat right now? (Drives temporary cork-bulge in funnel!)
+        const frontConf = pipeConfiningRadius(Math.min(sHead, S_SPOUT_EXIT));
+        const frontSqueezed = clamp((25 - frontConf) / 11, 0, 1);
+
+        let curS = sHead;
+        for (let i = K - 1; i >= 0; i--) {
+          const u = i * du; // 1.0 at head/neck front -> 0.0 at rump
+          const rRest = restCatRadius(u);
+          const rPipe = pipeConfiningRadius(curS);
+
+          // Cork bulge right outside/inside wide funnel mouth when front half is squeezed in narrow pipe
+          const funnelZone =
+            smoothstep(S_FUNNEL_MOUTH - 34, S_FUNNEL_MOUTH + 8, curS) *
+            (1 - smoothstep(S_FUNNEL_MOUTH + 14, S_TUBE_ENTRY - 4, curS));
+          const corkBoost = 1 + 0.16 * frontSqueezed * funnelZone * (1 - u * 0.6);
+
+          // Butt-wiggle squash on shelf
+          const crouchSquash = 1 + 0.07 * (state.crouchY / 11.5) * Math.sin(u * Math.PI);
+
+          const desiredR = rRest * corkBoost * crouchSquash;
+          // Subtle traveling peristaltic liquid ripple when confined inside glass pipe
+          const isConfined = desiredR > rPipe ? 1 : 0;
+          const liquidWave = isConfined
+            ? 0.35 * Math.sin(u * 14 - t * TAU * 6) * smoothstep(S_TUBE_ENTRY, S_TUBE_ENTRY + 25, curS)
+            : 0;
+
+          let rEff = Math.min(desiredR, rPipe) + liquidWave;
+          const liq = clamp((desiredR - rPipe) / (desiredR - 14.45 + 0.001), 0, 1);
+
+          // Smoothly taper rear 18% of liquid stream into the tail base so there is no blunt step!
+          if (u < 0.18 && liq > 0.01) {
+            const rearTaper = smoothstep(0.0, 0.18, u);
+            const taperedR = lerp(7.8, rEff, rearTaper);
+            rEff = lerp(rEff, taperedR, liq);
+          }
+
+          // Butt-wiggle vertical oscillation concentrated toward rump (u -> 0)
+          const rumpWiggleY =
+            state.wiggleAmt * Math.sin(t * TAU * 26) * 5.2 * Math.pow(1 - u, 1.3);
+
+          const shelfY = state.crouchY + state.hopY;
+          const pt = sampleCatCurve(curS, shelfY, rumpWiggleY);
+
+          // Slightly arched cat back & rounded belly when solid; symmetric stream when liquid
+          const rTop = lerp(rEff * (0.94 + 0.08 * Math.sin(u * Math.PI)), rEff, liq);
+          const rBot = lerp(rEff * (1.04 + 0.06 * Math.sin(u * Math.PI)), rEff, liq);
+
+          slices[i] = {
+            u,
+            s: curS,
+            x: pt.x,
+            y: pt.y,
+            theta: pt.theta,
+            tx: pt.tx,
+            ty: pt.ty,
+            nx: pt.nx,
+            ny: pt.ny,
+            r: rEff,
+            rRest,
+            rTop,
+            rBot,
+            liq
+          };
+
+          if (i > 0) {
+            const stretch = Math.pow(clamp(rRest / Math.max(rEff, 10.5), 1.0, 2.35), AREA_EXPONENT);
+            curS -= REST_SPINE_LEN * stretch * du;
+          }
+        }
+
+        return slices;
+      }
+
+      // =========================================================================
+      // 7. RENDERING HELPERS FOR COAT MARKINGS, FACE, EARS, LEGS, PUDDLE & FX
+      // =========================================================================
+
+      // Render Tabby Stripes / Calico Patches / Tuxedo Bib clipped inside the active body ribbon
+      function renderBodyMarkings(visibleSlices) {
+        if (visibleSlices.length < 3) {
+          elBodyBelly.setAttribute("d", "");
+          elBodyStripes.innerHTML = "";
+          elBodyUndershadow.setAttribute("d", "");
+          elBodyLiquidGloss.setAttribute("d", "");
+          return;
+        }
+
+        // 1. Cream/White Belly Band along lower half (+N side)
+        const bellySamples = visibleSlices.map((sl) => {
+          const offset = coat.pattern === "tuxedo" ? 0.22 * sl.rBot : 0.44 * sl.rBot;
+          return {
+            x: sl.x + sl.nx * offset,
+            y: sl.y + sl.ny * offset,
+            tx: sl.tx, ty: sl.ty,
+            nx: sl.nx, ny: sl.ny,
+            rTop: sl.rBot * (coat.pattern === "tuxedo" ? 0.34 : 0.24),
+            rBot: sl.rBot * 0.95
+          };
+        });
+        elBodyBelly.setAttribute("d", buildRibbonPath(bellySamples, 0.6, 0.6));
+        elBodyBelly.setAttribute("fill", coat.belly);
+
+        // 2. Bottom Under-Shadow Band
+        const shadowSamples = visibleSlices.map((sl) => ({
+          x: sl.x + sl.nx * (0.72 * sl.rBot),
+          y: sl.y + sl.ny * (0.72 * sl.rBot),
+          tx: sl.tx, ty: sl.ty,
+          nx: sl.nx, ny: sl.ny,
+          rTop: sl.rBot * 0.22,
+          rBot: sl.rBot * 0.6
+        }));
+        elBodyUndershadow.setAttribute("d", buildRibbonPath(shadowSamples, 0.4, 0.4));
+
+        // 3. Liquid Specular Gloss Highlight along upper stream (fades in with liquidness!)
+        let avgLiq = 0;
+        for (let i = 0; i < visibleSlices.length; i++) avgLiq += visibleSlices[i].liq;
+        avgLiq /= visibleSlices.length;
+
+        if (avgLiq > 0.04 && visibleSlices.length >= 4) {
+          const glossPts = [];
+          for (let i = 2; i < visibleSlices.length - 1; i++) {
+            const sl = visibleSlices[i];
+            glossPts.push({
+              x: sl.x - sl.nx * (sl.rTop * 0.52),
+              y: sl.y - sl.ny * (sl.rTop * 0.52)
+            });
+          }
+          elBodyLiquidGloss.setAttribute("d", smoothOpenPath(glossPts, true));
+          elBodyLiquidGloss.setAttribute("stroke-width", fmt(lerp(2.2, 4.2, avgLiq)));
+          elBodyLiquidGloss.setAttribute("opacity", fmt(0.42 * avgLiq));
+        } else {
+          elBodyLiquidGloss.setAttribute("d", "");
+        }
+
+        // 4. Coat-Specific Stripes or Calico Patches (anchored to fixed body u coordinates!)
+        let stripesHTML = "";
+        const uMin = visibleSlices[0].u;
+        const uMax = visibleSlices[visibleSlices.length - 1].u;
+
+        // Interpolate slice at exact normalized body coordinate u
+        const sliceAtU = (uTarget) => {
+          if (uTarget < uMin || uTarget > uMax) return null;
+          for (let i = 0; i < visibleSlices.length - 1; i++) {
+            const a = visibleSlices[i];
+            const b = visibleSlices[i + 1];
+            if (uTarget >= a.u && uTarget <= b.u) {
+              const f = (uTarget - a.u) / (b.u - a.u || 1);
+              const dsDu = Math.abs(b.s - a.s) / (b.u - a.u || 0.02);
+              return {
+                x: lerp(a.x, b.x, f),
+                y: lerp(a.y, b.y, f),
+                tx: lerp(a.tx, b.tx, f),
+                ty: lerp(a.ty, b.ty, f),
+                nx: lerp(a.nx, b.nx, f),
+                ny: lerp(a.ny, b.ny, f),
+                rTop: lerp(a.rTop, b.rTop, f),
+                rBot: lerp(a.rBot, b.rBot, f),
+                stretch: dsDu / REST_SPINE_LEN
+              };
+            }
+          }
+          return null;
+        };
+
+        if (coat.pattern === "tabby") {
+          const stripeLocs = [0.16, 0.31, 0.47, 0.63, 0.77];
+          for (let k = 0; k < stripeLocs.length; k++) {
+            const sl = sliceAtU(stripeLocs[k]);
+            if (!sl) continue;
+            // Stripe stretches wider proportionally as the liquid cat stretches!
+            const halfW = (3.8 + (k % 2) * 0.8) * Math.pow(sl.stretch, 0.72);
+            const topX = sl.x - sl.nx * (sl.rTop * 1.25);
+            const topY = sl.y - sl.ny * (sl.rTop * 1.25);
+            const tipX = sl.x + sl.nx * (sl.rBot * 0.28) - sl.tx * (halfW * 0.35);
+            const tipY = sl.y + sl.ny * (sl.rBot * 0.28) - sl.ty * (halfW * 0.35);
+
+            const p1x = topX - sl.tx * halfW;
+            const p1y = topY - sl.ty * halfW;
+            const p2x = topX + sl.tx * halfW;
+            const p2y = topY + sl.ty * halfW;
+            const c1x = sl.x - sl.tx * (halfW * 0.9);
+            const c1y = sl.y - sl.ty * (halfW * 0.9);
+            const c2x = sl.x + sl.tx * (halfW * 0.55);
+            const c2y = sl.y + sl.ty * (halfW * 0.55);
+
+            stripesHTML += `<path d="M ${fmt(p1x)} ${fmt(p1y)} Q ${fmt(c1x)} ${fmt(c1y)} ${fmt(tipX)} ${fmt(tipY)} Q ${fmt(c2x)} ${fmt(c2y)} ${fmt(p2x)} ${fmt(p2y)} Z" fill="${coat.stripe}" />`;
+          }
+        } else if (coat.pattern === "calico") {
+          const patches = [
+            { u: 0.19, side: -0.55, rScale: 0.85, len: 12, color: coat.stripe },
+            { u: 0.44, side: -0.35, rScale: 0.92, len: 15, color: coat.stripeAlt },
+            { u: 0.69, side: -0.60, rScale: 0.80, len: 11, color: coat.stripe }
+          ];
+          for (const pat of patches) {
+            const sl = sliceAtU(pat.u);
+            if (!sl) continue;
+            const rx = pat.len * Math.pow(sl.stretch, 0.82);
+            const ry = sl.rTop * pat.rScale;
+            const cx = sl.x + sl.nx * (sl.rTop * pat.side);
+            const cy = sl.y + sl.ny * (sl.rTop * pat.side);
+            const ang = (Math.atan2(sl.ty, sl.tx) * 180) / Math.PI;
+            stripesHTML += `<ellipse cx="${fmt(cx)}" cy="${fmt(cy)}" rx="${fmt(rx)}" ry="${fmt(ry)}" transform="rotate(${fmt(ang)} ${fmt(cx)} ${fmt(cy)})" fill="${pat.color}" />`;
+          }
+        }
+
+        elBodyStripes.innerHTML = stripesHTML;
+      }
+
+      // Build rotated ellipse SVG path (so it works inside <clipPath> and Dual-Pass paths cleanly!)
+      function rotatedEllipsePath(cx, cy, rx, ry, angleRad) {
+        const cos = Math.cos(angleRad);
+        const sin = Math.sin(angleRad);
+        const k = 0.55228475;
+        const pts = [
+          { x: rx, y: 0 },
+          { x: rx, y: ry * k },
+          { x: rx * k, y: ry },
+          { x: 0, y: ry },
+          { x: -rx * k, y: ry },
+          { x: -rx, y: ry * k },
+          { x: -rx, y: 0 },
+          { x: -rx, y: -ry * k },
+          { x: -rx * k, y: -ry },
+          { x: 0, y: -ry },
+          { x: rx * k, y: -ry },
+          { x: rx, y: -ry * k }
+        ].map((p) => ({
+          x: cx + p.x * cos - p.y * sin,
+          y: cy + p.x * sin + p.y * cos
+        }));
+
+        return (
+          `M ${fmt(pts[0].x)} ${fmt(pts[0].y)} ` +
+          `C ${fmt(pts[1].x)} ${fmt(pts[1].y)}, ${fmt(pts[2].x)} ${fmt(pts[2].y)}, ${fmt(pts[3].x)} ${fmt(pts[3].y)} ` +
+          `C ${fmt(pts[4].x)} ${fmt(pts[4].y)}, ${fmt(pts[5].x)} ${fmt(pts[5].y)}, ${fmt(pts[6].x)} ${fmt(pts[6].y)} ` +
+          `C ${fmt(pts[7].x)} ${fmt(pts[7].y)}, ${fmt(pts[8].x)} ${fmt(pts[8].y)}, ${fmt(pts[9].x)} ${fmt(pts[9].y)} ` +
+          `C ${fmt(pts[10].x)} ${fmt(pts[10].y)}, ${fmt(pts[11].x)} ${fmt(pts[11].y)}, ${fmt(pts[0].x)} ${fmt(pts[0].y)} Z`
+        );
+      }
+
+      // Draw a cute cartoon cat leg with optional pink toe-beans
+      function buildLegSVG(hipX, hipY, footX, footY, width, fillCol, sockCol, showBeans, beanAngle = 0) {
+        const dx = footX - hipX;
+        const dy = footY - hipY;
+        const midX = hipX + dx * 0.5 - dy * 0.08;
+        const midY = hipY + dy * 0.5 + Math.abs(dx) * 0.08;
+        let svg = `<path d="M ${fmt(hipX)} ${fmt(hipY)} Q ${fmt(midX)} ${fmt(midY)} ${fmt(footX)} ${fmt(footY)}" fill="none" stroke="${coat.outline}" stroke-width="${fmt(width + 5.2)}" stroke-linecap="round" />`;
+        svg += `<path d="M ${fmt(hipX)} ${fmt(hipY)} Q ${fmt(midX)} ${fmt(midY)} ${fmt(footX)} ${fmt(footY)}" fill="none" stroke="${fillCol}" stroke-width="${fmt(width)}" stroke-linecap="round" />`;
+
+        if (sockCol) {
+          const sx = lerp(hipX, footX, 0.68);
+          const sy = lerp(hipY, footY, 0.68);
+          svg += `<line x1="${fmt(sx)}" y1="${fmt(sy)}" x2="${fmt(footX)}" y2="${fmt(footY)}" stroke="${sockCol}" stroke-width="${fmt(width * 0.96)}" stroke-linecap="round" />`;
+        }
+
+        if (showBeans) {
+          const ca = Math.cos(beanAngle);
+          const sa = Math.sin(beanAngle);
+          const padX = footX + ca * 1.5;
+          const padY = footY + sa * 1.5;
+          svg += `<circle cx="${fmt(padX)}" cy="${fmt(padY)}" r="${fmt(width * 0.25)}" fill="${coat.beans}" />`;
+          for (let b = -1; b <= 1; b++) {
+            const bx = footX + ca * 4.4 - sa * (b * 2.8);
+            const by = footY + sa * 4.4 + ca * (b * 2.8);
+            svg += `<circle cx="${fmt(bx)}" cy="${fmt(by)}" r="${fmt(width * 0.14)}" fill="${coat.beans}" />`;
+          }
+        }
+        return svg;
+      }
+
+      // Render Expressive Cartoon Cat Face (works for solid cat, squished tube liquid cat, AND puddle/reformed cat!)
+      function buildCatFaceSVG(opts) {
+        const {
+          cx, cy, angle, scaleX, scaleY,
+          eyeMode, // "normal" | "blink" | "happy" | "squeeze" | "sleepy"
+          pupilScale, // 1.0 normal, 1.45 dilated pounce!
+          liquidAmt, // 0 solid -> 1 inside narrow pipe
+          lookX, lookY
+        } = opts;
+
+        const deg = (angle * 180) / Math.PI;
+        let g = `<g transform="translate(${fmt(cx)}, ${fmt(cy)}) rotate(${fmt(deg)}) scale(${fmt(scaleX)}, ${fmt(scaleY)})">`;
+
+        // Center face horizontally as cat presses face flat against front glass inside tube!
+        const xShift = lerp(0, -6.5, liquidAmt);
+        g += `<g transform="translate(${fmt(xShift)}, 0)">`;
+
+        // Muzzle / Chin Cream Puff (for Tuxedo & Tabby charm)
+        if (coat.pattern === "tuxedo" || coat.pattern === "tabby") {
+          const muzOp = coat.pattern === "tuxedo" ? 0.96 : 0.72;
+          g += `<ellipse cx="7.2" cy="5.5" rx="9.5" ry="6.8" fill="${coat.belly}" opacity="${muzOp}" />`;
+        }
+
+        // Eye positions (3/4-front when solid; centered camera-facing against front glass when liquid!)
+        const eyes = [
+          { x: lerp(1.5, 1.2, liquidAmt), y: -3.2, r: 5.2 },
+          { x: lerp(13.2, 13.4, liquidAmt), y: -3.0, r: lerp(4.8, 5.1, liquidAmt) }
+        ];
+
+        for (let i = 0; i < eyes.length; i++) {
+          const e = eyes[i];
+          if (eyeMode === "happy") {
+            // ^ ω ^ happy curved arcs
+            g += `<path d="M ${fmt(e.x - e.r)} ${fmt(e.y + 1)} Q ${fmt(e.x)} ${fmt(e.y - e.r * 1.05)} ${fmt(e.x + e.r)} ${fmt(e.y + 1)}" fill="none" stroke="${coat.outline}" stroke-width="2.4" stroke-linecap="round" />`;
+          } else if (eyeMode === "squeeze") {
+            // > ω < funnel squeeze!
+            if (i === 0) {
+              g += `<path d="M ${fmt(e.x - 4.2)} ${fmt(e.y - 3.2)} L ${fmt(e.x + 3.2)} ${fmt(e.y)} L ${fmt(e.x - 4.2)} ${fmt(e.y + 3.2)}" fill="none" stroke="${coat.outline}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />`;
+            } else {
+              g += `<path d="M ${fmt(e.x + 3.8)} ${fmt(e.y - 3.0)} L ${fmt(e.x - 2.8)} ${fmt(e.y)} L ${fmt(e.x + 3.8)} ${fmt(e.y + 3.0)}" fill="none" stroke="${coat.outline}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />`;
+            }
+          } else if (eyeMode === "blink" || eyeMode === "sleepy") {
+            const sag = eyeMode === "sleepy" ? 1.8 : 0.6;
+            g += `<path d="M ${fmt(e.x - e.r)} ${fmt(e.y)} Q ${fmt(e.x)} ${fmt(e.y + sag)} ${fmt(e.x + e.r)} ${fmt(e.y)}" fill="none" stroke="${coat.outline}" stroke-width="2.4" stroke-linecap="round" />`;
+          } else {
+            // Big glossy cartoon cat eyes!
+            const ry = e.r * lerp(1.02, 0.84, liquidAmt);
+            g += `<ellipse cx="${fmt(e.x)}" cy="${fmt(e.y)}" rx="${fmt(e.r)}" ry="${fmt(ry)}" fill="${coat.eye}" stroke="${coat.outline}" stroke-width="2.0" />`;
+            const px = e.x + lookX * 1.3;
+            const py = e.y + lookY * 1.0;
+            const pRx = e.r * 0.52 * pupilScale;
+            const pRy = ry * 0.76 * Math.min(pupilScale, 1.18);
+            g += `<ellipse cx="${fmt(px)}" cy="${fmt(py)}" rx="${fmt(pRx)}" ry="${fmt(pRy)}" fill="#141418" />`;
+            // Dual anime/cartoon white catchlights
+            g += `<circle cx="${fmt(px - pRx * 0.36)}" cy="${fmt(py - pRy * 0.34)}" r="${fmt(e.r * 0.26)}" fill="#ffffff" />`;
+            g += `<circle cx="${fmt(px + pRx * 0.35)}" cy="${fmt(py + pRy * 0.32)}" r="${fmt(e.r * 0.12)}" fill="#ffffff" opacity="0.85" />`;
+          }
+        }
+
+        // Cute Pink Triangle Nose
+        const nx = 8.4, ny = 2.6;
+        g += `<path d="M ${nx - 3.1} ${ny - 1.8} L ${nx + 3.1} ${ny - 1.8} L ${nx} ${ny + 2.3} Z" fill="${coat.nose}" stroke="${coat.outline}" stroke-width="1.4" stroke-linejoin="round" />`;
+
+        // Classic "ω" Cat Mouth
+        g += `<path d="M ${nx - 5.2} ${ny + 4.2} Q ${nx - 2.5} ${ny + 7.2} ${nx} ${ny + 3.8} Q ${nx + 2.5} ${ny + 7.2} ${nx + 5.0} ${ny + 4.0}" fill="none" stroke="${coat.outline}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        // Rosy Cheek Blushes
+        g += `<ellipse cx="-2.2" cy="3.6" rx="3.4" ry="2.0" fill="#ff8da3" opacity="0.38" />`;
+        g += `<ellipse cx="16.4" cy="3.2" rx="2.8" ry="1.8" fill="#ff8da3" opacity="0.35" />`;
+
+        // Whiskers (sweep sleekly backward inside the narrow glass tube so they never poke through glass!)
+        const wLen = lerp(15.5, 10.5, liquidAmt);
+        const wSpread = lerp(1.0, 0.38, liquidAmt);
+        // Left/near cheek whiskers (pointing back-left)
+        g += `<g stroke="${coat.outline}" stroke-width="1.5" stroke-linecap="round" opacity="0.85">`;
+        g += `<line x1="-5" y1="2.5" x2="${fmt(-5 - wLen)}" y2="${fmt(2.5 - 4.2 * wSpread)}" />`;
+        g += `<line x1="-5.5" y1="5.0" x2="${fmt(-5.5 - wLen * 1.05)}" y2="${fmt(5.0 + 0.5 * wSpread)}" />`;
+        g += `<line x1="-4.5" y1="7.4" x2="${fmt(-4.5 - wLen * 0.92)}" y2="${fmt(7.4 + 4.8 * wSpread)}" />`;
+        // Far cheek whiskers (shorter 3/4 perspective, sweeping back when liquid)
+        const farDir = lerp(1.0, -0.55, liquidAmt);
+        g += `<line x1="16.5" y1="2.2" x2="${fmt(16.5 + wLen * 0.68 * farDir)}" y2="${fmt(2.2 - 3.4 * wSpread)}" />`;
+        g += `<line x1="16.8" y1="4.8" x2="${fmt(16.8 + wLen * 0.72 * farDir)}" y2="${fmt(4.8 + 1.2 * wSpread)}" />`;
+        g += `</g>`;
+
+        g += `</g>`;
+        g += `</g>`;
+        return g;
+      }
+
+      // Build Ears SVG (morphing smoothly from perky solid triangles -> airplane pounce ears -> slicked-back liquid otter ears!)
+      function buildHeadEarsSVG(headCx, headCy, headAngle, rx, ry, liquidAmt, airplaneAmt) {
+        const cos = Math.cos(headAngle);
+        const sin = Math.sin(headAngle);
+        const toWorld = (lx, ly) => ({
+          x: headCx + lx * cos - ly * sin,
+          y: headCy + lx * sin + ly * cos
+        });
+
+        // Far ear & Near ear in head-local coords
+        const earHeight = lerp(19.5, 5.2, liquidAmt) * lerp(1.0, 0.72, airplaneAmt);
+        const sweepBack = lerp(0, -14.5, liquidAmt) + lerp(0, -7.0, airplaneAmt);
+
+        const earSpecs = [
+          // Far-right ear
+          {
+            b1: { x: 2.0, y: -ry * 0.84 },
+            b2: { x: 13.0, y: -ry * 0.62 },
+            tip: { x: 10.5 + sweepBack * 0.85, y: -ry * 0.82 - earHeight * 0.92 },
+            color: coat.pattern === "calico" ? coat.stripeAlt : coat.main
+          },
+          // Near-left ear
+          {
+            b1: { x: -13.5, y: -ry * 0.62 },
+            b2: { x: -1.0, y: -ry * 0.90 },
+            tip: { x: -9.5 + sweepBack, y: -ry * 0.86 - earHeight },
+            color: coat.pattern === "calico" ? coat.stripe : coat.main
+          }
+        ];
+
+        let svg = "";
+        for (const e of earSpecs) {
+          const p1 = toWorld(e.b1.x, e.b1.y);
+          const p2 = toWorld(e.b2.x, e.b2.y);
+          const pt = toWorld(e.tip.x, e.tip.y);
+          // Rounded ear tip control
+          const midBaseX = 0.5 * (p1.x + p2.x);
+          const midBaseY = 0.5 * (p1.y + p2.y);
+          svg += `<path d="M ${fmt(p1.x)} ${fmt(p1.y)} Q ${fmt(lerp(p1.x, pt.x, 0.6))} ${fmt(lerp(p1.y, pt.y, 0.7))} ${fmt(pt.x)} ${fmt(pt.y)} Q ${fmt(lerp(p2.x, pt.x, 0.6))} ${fmt(lerp(p2.y, pt.y, 0.7))} ${fmt(p2.x)} ${fmt(p2.y)} Z" fill="${e.color}" stroke="${coat.outline}" stroke-width="2.8" stroke-linejoin="round" />`;
+          // Inner pink ear triangle (visible when not fully flattened inside pipe)
+          if (liquidAmt < 0.88) {
+            const ip1 = { x: lerp(p1.x, midBaseX, 0.28), y: lerp(p1.y, midBaseY, 0.28) };
+            const ip2 = { x: lerp(p2.x, midBaseX, 0.28), y: lerp(p2.y, midBaseY, 0.28) };
+            const ipt = { x: lerp(midBaseX, pt.x, 0.74), y: lerp(midBaseY, pt.y, 0.74) };
+            svg += `<polygon points="${fmt(ip1.x)},${fmt(ip1.y)} ${fmt(ipt.x)},${fmt(ipt.y)} ${fmt(ip2.x)},${fmt(ip2.y)}" fill="${coat.innerEar}" opacity="${fmt(1 - liquidAmt * 0.85)}" />`;
+          }
+        }
+        return svg;
+      }
+
+      // =========================================================================
+      // 8. PUDDLE & SPRINGY "FLOOF POP!" SITTING CAT MORPH (t = 0.65 .. 1.00)
+      // =========================================================================
+      function renderPuddleAndReformedCat(t, fPuddle, waterfallContactSample) {
+        if (fPuddle <= 0.001 && t < 0.65) {
+          elOutPuddle.setAttribute("d", "");
+          elFillPuddle.setAttribute("d", "");
+          elClipPuddle.setAttribute("d", "");
+          elOutMeniscus.setAttribute("d", "");
+          elFillMeniscus.setAttribute("d", "");
+          elPuddleBelly.setAttribute("d", "");
+          elPuddleStripes.innerHTML = "";
+          elPuddleUndershadow.setAttribute("d", "");
+          elPuddleLiquidGloss.setAttribute("d", "");
+          elPuddleDetails.innerHTML = "";
+          return;
+        }
+
+        // Cushion top contact center
+        let baseCx = 885;
+        let baseY = 453;
+        let hopTilt = 0;
+
+        // Spring reformation parameter sigma:
+        // 0.0 = flat wide melted liquid puddle!
+        // 1.0 = plump upright sitting cartoon cat!
+        let sigma = 0;
+        let puddleRipple = 0;
+        let isHopping = false;
+        let hopPhase = 0;
+
+        if (t < 0.828) {
+          sigma = 0;
+          // Gentle surface ripple while pouring & right after final tail drop plops at t ~ 0.79
+          const pourWave = t < 0.805 ? Math.sin(t * TAU * 18) * 1.8 : 0;
+          const plopRing =
+            t >= 0.785 ? Math.exp(-(t - 0.785) * 38) * Math.sin((t - 0.785) * 150) * 3.8 : 0;
+          puddleRipple = pourWave + plopRing;
+        } else if (t < 0.925) {
+          // Underdamped harmonic spring pop! Overshoots to ~1.25 then settles to 1.00
+          const tau = (t - 0.828) / 0.097;
+          sigma = 1 - Math.exp(-5.6 * tau) * Math.cos(13.5 * tau);
+        } else {
+          // Phase 7 (0.925 .. 1.000): Quick crouch anticipation -> Two joyful bounds off-screen right!
+          const p = (t - 0.925) / 0.075;
+          if (p < 0.22) {
+            const c = Math.sin((p / 0.22) * HALF_PI);
+            sigma = lerp(1.0, 0.76, c);
+            hopTilt = 0.08 * c;
+          } else {
+            isHopping = true;
+            hopPhase = (p - 0.22) / 0.78; // 0 -> 1 over two bounds
+            const arc = Math.abs(Math.sin(hopPhase * Math.PI * 2));
+            const arcDeriv = Math.cos(hopPhase * Math.PI * 2);
+            baseCx = 885 + 275 * Math.pow(hopPhase, 1.15);
+            baseY = 453 - 48 * arc;
+            sigma = 1.0 + 0.14 * arc;
+            hopTilt = clamp(-0.22 * arcDeriv + 0.16, -0.25, 0.34);
+          }
+        }
+
+        // Grow factor as mass pours into puddle (0 -> 1)
+        const massScale = sigma > 0.01 ? 1.0 : Math.pow(clamp(fPuddle, 0.02, 1), 0.56);
+
+        // Morph puddle dimensions -> sitting cat body dimensions continuously via sigma!
+        // At sigma = 0 (full puddle): halfWidth = 83px (166px wide pancake!), height = 24px
+        // At sigma = 1 (sitting cat): halfWidth = 31px, height = 58px
+        // At sigma = 1.25 (overshoot): halfWidth = 24px, height = 73px
+        const puddleHalfW = 83 * massScale;
+        const puddleH = (23.5 + puddleRipple) * lerp(0.45, 1.0, massScale);
+
+        const halfW =
+          sigma <= 1
+            ? lerp(puddleHalfW, 31, sigma)
+            : lerp(31, 23.5, sigma - 1);
+        const bodyH =
+          sigma <= 1
+            ? lerp(puddleH, 58, sigma)
+            : lerp(58, 74, sigma - 1);
+
+        // Smooth closed blob contour from cushion contact base up over flanks & dome
+        const shoulderW = halfW * lerp(0.86, 0.68, clamp(sigma, 0, 1.2));
+        const lobeWave = (1 - clamp(sigma, 0, 1)) * (2.5 + 1.4 * Math.sin(t * TAU * 12)) * massScale;
+
+        const rotPt = (lx, ly) => {
+          const c = Math.cos(hopTilt);
+          const s = Math.sin(hopTilt);
+          return {
+            x: baseCx + lx * c - ly * s,
+            y: baseY + lx * s + ly * c
+          };
+        };
+
+        const blobLocal = [
+          { x: -halfW, y: -2 },
+          { x: -halfW * 0.96, y: -bodyH * 0.46 + lobeWave },
+          { x: -shoulderW, y: -bodyH * 0.88 - lobeWave * 0.6 },
+          { x: 0, y: -bodyH },
+          { x: shoulderW * 1.03, y: -bodyH * 0.86 + lobeWave * 0.5 },
+          { x: halfW * 0.98, y: -bodyH * 0.44 - lobeWave },
+          { x: halfW, y: -2 },
+          { x: halfW * 0.55, y: 4.5 },
+          { x: 0, y: 5.5 },
+          { x: -halfW * 0.55, y: 4.5 }
+        ];
+        const blobPts = blobLocal.map((p) => rotPt(p.x, p.y));
+        const puddleD = smoothClosedPath(blobPts);
+
+        elOutPuddle.setAttribute("d", puddleD);
+        elFillPuddle.setAttribute("d", puddleD);
+        elClipPuddle.setAttribute("d", puddleD);
+
+        // Seamless Concave Waterfall-to-Puddle Meniscus Collar while stream is actively pouring!
+        if (waterfallContactSample && fPuddle > 0.015 && fPuddle < 0.995 && sigma === 0) {
+          const ws = waterfallContactSample;
+          const rStream = ws.rBot;
+          const topY = baseY - bodyH * 0.82;
+          const mD =
+            `M ${fmt(ws.x - rStream)} ${fmt(topY - 15)} ` +
+            `Q ${fmt(ws.x - rStream * 1.05)} ${fmt(topY + 1)}, ${fmt(ws.x - rStream * 2.35)} ${fmt(topY + 5)} ` +
+            `L ${fmt(ws.x + rStream * 2.35)} ${fmt(topY + 5)} ` +
+            `Q ${fmt(ws.x + rStream * 1.05)} ${fmt(topY + 1)}, ${fmt(ws.x + rStream)} ${fmt(topY - 15)} Z`;
+          elOutMeniscus.setAttribute("d", mD);
+          elFillMeniscus.setAttribute("d", mD);
+        } else {
+          elOutMeniscus.setAttribute("d", "");
+          elFillMeniscus.setAttribute("d", "");
+        }
+
+        // Markings Clipped Inside Puddle / Sitting Body:
+        // 1. Cream/White Chest & Belly Bib on front-right of puddle/sitting body
+        const bibCx = halfW * lerp(0.32, 0.34, clamp(sigma, 0, 1));
+        const bibCy = -bodyH * lerp(0.35, 0.46, clamp(sigma, 0, 1));
+        const bibRx = halfW * (coat.pattern === "tuxedo" ? 0.52 : 0.40);
+        const bibRy = bodyH * (coat.pattern === "tuxedo" ? 0.62 : 0.48);
+        const bibWorld = rotPt(bibCx, bibCy);
+        elPuddleBelly.setAttribute("d", rotatedEllipsePath(bibWorld.x, bibWorld.y, bibRx, bibRy, hopTilt));
+        elPuddleBelly.setAttribute("fill", coat.belly);
+
+        // 2. Under-shadow along cushion contact line
+        const shWorld = rotPt(0, 1.5);
+        elPuddleUndershadow.setAttribute("d", rotatedEllipsePath(shWorld.x, shWorld.y, halfW * 1.04, 8.5, hopTilt));
+
+        // 3. Glossy Liquid Puddle Sheen (fades smoothly to 0 as cat re-solidifies into fluffy fur!)
+        const liqSheen = clamp(1 - sigma * 1.15, 0, 1) * smoothstep(0.05, 0.25, fPuddle);
+        if (liqSheen > 0.02) {
+          const g1 = rotPt(-halfW * 0.65, -bodyH * 0.70);
+          const g2 = rotPt(-halfW * 0.10, -bodyH * 0.84);
+          const g3 = rotPt(halfW * 0.32, -bodyH * 0.74);
+          elPuddleLiquidGloss.setAttribute("d", smoothOpenPath([g1, g2, g3], true));
+          elPuddleLiquidGloss.setAttribute("stroke-width", fmt(4.5 * liqSheen));
+          elPuddleLiquidGloss.setAttribute("opacity", fmt(0.46 * liqSheen));
+        } else {
+          elPuddleLiquidGloss.setAttribute("d", "");
+        }
+
+        // 4. Melted Stripes / Calico Patches morphing into Sitting Flank Stripes!
+        let pStripes = "";
+        if (coat.pattern === "tabby") {
+          const sOffsets = [-0.52, -0.22, 0.06];
+          for (let i = 0; i < sOffsets.length; i++) {
+            const sx = halfW * sOffsets[i];
+            const sy = -bodyH * lerp(0.88, 0.68 - i * 0.14, clamp(sigma, 0, 1));
+            const sw = lerp(11 * massScale, 5.5, clamp(sigma, 0, 1));
+            const sh = lerp(bodyH * 0.62, 16, clamp(sigma, 0, 1));
+            const wp = rotPt(sx, sy);
+            const ang = hopTilt + lerp(0.15, 1.25, clamp(sigma, 0, 1));
+            pStripes += `<path d="${rotatedEllipsePath(wp.x, wp.y, sw, sh, ang)}" fill="${coat.stripe}" />`;
+          }
+        } else if (coat.pattern === "calico") {
+          const c1 = rotPt(-halfW * 0.42, -bodyH * 0.62);
+          const c2 = rotPt(-halfW * 0.06, -bodyH * 0.75);
+          pStripes += `<path d="${rotatedEllipsePath(c1.x, c1.y, halfW * 0.28, bodyH * 0.46, hopTilt)}" fill="${coat.stripe}" />`;
+          pStripes += `<path d="${rotatedEllipsePath(c2.x, c2.y, halfW * 0.22, bodyH * 0.40, hopTilt + 0.2)}" fill="${coat.stripeAlt}" />`;
+        }
+        elPuddleStripes.innerHTML = pStripes;
+
+        // 5. Floating Puddle Head -> Upright Sitting Cat Head, Ears, Paws & Tail!
+        // Emerges smoothly once fPuddle > 0.18
+        const headAppear = sigma > 0.01 ? 1.0 : smoothstep(0.16, 0.34, fPuddle);
+        let detailsHTML = "";
+
+        // Tail poking out left side of puddle / curling happily around sitting cat!
+        const tailAppear = sigma > 0.01 ? 1.0 : smoothstep(0.82, 0.98, fPuddle);
+        if (tailAppear > 0.02) {
+          const wag = Math.sin(t * TAU * 3.5);
+          const tb = rotPt(-halfW * 0.84, -7);
+          const tc1 = rotPt(
+            -halfW - lerp(18, 28, clamp(sigma, 0, 1)) * tailAppear,
+            lerp(-4, -18 + wag * 6, clamp(sigma, 0, 1))
+          );
+          const tTip = rotPt(
+            -halfW - lerp(28, 22, clamp(sigma, 0, 1)) * tailAppear,
+            lerp(-12 + wag * 3, -44 + wag * 8, clamp(sigma, 0, 1))
+          );
+          const tailCol = coat.pattern === "calico" ? coat.stripeAlt : coat.main;
+          detailsHTML += `<path d="M ${fmt(tb.x)} ${fmt(tb.y)} Q ${fmt(tc1.x)} ${fmt(tc1.y)} ${fmt(tTip.x)} ${fmt(tTip.y)}" fill="none" stroke="${coat.outline}" stroke-width="14.5" stroke-linecap="round" />`;
+          detailsHTML += `<path d="M ${fmt(tb.x)} ${fmt(tb.y)} Q ${fmt(tc1.x)} ${fmt(tc1.y)} ${fmt(tTip.x)} ${fmt(tTip.y)}" fill="none" stroke="${tailCol}" stroke-width="9.2" stroke-linecap="round" />`;
+        }
+
+        if (headAppear > 0.02) {
+          const hLocalX = lerp(halfW * 0.36, 9.5, clamp(sigma, 0, 1));
+          const hLocalY =
+            sigma <= 1
+              ? lerp(-bodyH * 0.74, -bodyH - 13, sigma)
+              : lerp(-58 - 13, -74 - 16, sigma - 1);
+          const hWorld = rotPt(hLocalX, hLocalY);
+
+          const hRx = lerp(26.5, 24.5, clamp(sigma, 0, 1)) * lerp(0.55, 1.0, headAppear);
+          const hRy =
+            (sigma <= 1 ? lerp(15.5, 22.5, sigma) : lerp(22.5, 24.8, sigma - 1)) *
+            lerp(0.55, 1.0, headAppear);
+
+          // Render Puddle/Sitting Head inside Dual-Pass if spine head is no longer active,
+          // OR right here with crisp outline + seamless neck overlap!
+          const headD = rotatedEllipsePath(hWorld.x, hWorld.y, hRx, hRy, hopTilt);
+          elOutHead.setAttribute("d", headD);
+          elFillHead.setAttribute("d", headD);
+          elClipHead.setAttribute("d", headD);
+
+          // Forehead Markings inside Head Clip
+          let hMark = "";
+          if (coat.pattern === "tabby") {
+            hMark += `<g transform="translate(${fmt(hWorld.x)}, ${fmt(hWorld.y - hRy * 0.68)}) rotate(${fmt((hopTilt * 180) / Math.PI)})" fill="${coat.stripe}">`;
+            hMark += `<polygon points="-7,-6 -4,3 -1,-6" />`;
+            hMark += `<polygon points="0,-7 3,4 6,-7" />`;
+            hMark += `<polygon points="7,-6 10,3 13,-6" />`;
+            hMark += `</g>`;
+          } else if (coat.pattern === "calico") {
+            hMark += `<circle cx="${fmt(hWorld.x - hRx * 0.55)}" cy="${fmt(hWorld.y - hRy * 0.45)}" r="${fmt(hRx * 0.55)}" fill="${coat.stripe}" />`;
+            hMark += `<circle cx="${fmt(hWorld.x + hRx * 0.52)}" cy="${fmt(hWorld.y - hRy * 0.52)}" r="${fmt(hRx * 0.44)}" fill="${coat.stripeAlt}" />`;
+          }
+          elHeadMarkings.innerHTML = hMark;
+
+          // Floppy Melted Puddle Ears -> Perky Sitting Cat Ears!
+          const floppy = clamp(1 - sigma, 0, 1);
+          detailsHTML += buildHeadEarsSVG(
+            hWorld.x,
+            hWorld.y,
+            hopTilt,
+            hRx,
+            hRy,
+            floppy * 0.35,
+            floppy * 0.65
+          );
+
+          // Front Paws (little melted paw nubs on puddle rim -> neat sitting paws -> bounding legs!)
+          const pawCol = coat.pawSock || coat.main;
+          if (!isHopping) {
+            const p1 = rotPt(lerp(halfW * 0.52, 8, clamp(sigma, 0, 1)), 2.5);
+            const p2 = rotPt(lerp(halfW * 0.78, 22, clamp(sigma, 0, 1)), 1.5);
+            detailsHTML += `<ellipse cx="${fmt(p1.x)}" cy="${fmt(p1.y)}" rx="8.5" ry="5.5" fill="${pawCol}" stroke="${coat.outline}" stroke-width="2.5" />`;
+            detailsHTML += `<ellipse cx="${fmt(p2.x)}" cy="${fmt(p2.y)}" rx="8.0" ry="5.2" fill="${pawCol}" stroke="${coat.outline}" stroke-width="2.5" />`;
+            // Tiny paw toe lines
+            detailsHTML += `<line x1="${fmt(p1.x + 3)}" y1="${fmt(p1.y + 1)}" x2="${fmt(p1.x + 3)}" y2="${fmt(p1.y + 4.5)}" stroke="${coat.outline}" stroke-width="1.4" stroke-linecap="round" />`;
+            detailsHTML += `<line x1="${fmt(p2.x + 3)}" y1="${fmt(p2.y + 1)}" x2="${fmt(p2.x + 3)}" y2="${fmt(p2.y + 4.5)}" stroke="${coat.outline}" stroke-width="1.4" stroke-linecap="round" />`;
+          } else {
+            // Bounding legs while hopping off-screen right!
+            const reach = Math.sin(hopPhase * Math.PI * 2);
+            const fh = rotPt(16, -14);
+            const ff = rotPt(32 + 10 * reach, 8 - 6 * Math.abs(reach));
+            const bh = rotPt(-14, -10);
+            const bf = rotPt(-30 - 10 * reach, 10 - 4 * Math.abs(reach));
+            detailsHTML += buildLegSVG(bh.x, bh.y, bf.x, bf.y, 9.5, coat.main, coat.pawSock, false);
+            detailsHTML += buildLegSVG(fh.x, fh.y, ff.x, ff.y, 9.5, coat.main, coat.pawSock, false);
+          }
+
+          // Expressive Puddle / Reformed Cat Face
+          let pEyeMode = "normal";
+          if (sigma < 0.25) {
+            // Blissful unbothered puddle eyes (- ω - while pouring, popping open right after tail drop plops!)
+            pEyeMode = t < 0.785 ? "sleepy" : t < 0.805 ? "normal" : "happy";
+          } else if (t >= 0.865 && t < 0.918) {
+            pEyeMode = "happy"; // Proud ^ ω ^ purr after reforming!
+          }
+
+          detailsHTML += buildCatFaceSVG({
+            cx: hWorld.x,
+            cy: hWorld.y + lerp(1.0, 2.0, clamp(sigma, 0, 1)),
+            angle: hopTilt,
+            scaleX: lerp(0.65, 1.0, headAppear),
+            scaleY: lerp(0.56, 1.0, clamp(sigma, 0, 1)) * lerp(0.65, 1.0, headAppear),
+            eyeMode: pEyeMode,
+            pupilScale: 1.05,
+            liquidAmt: clamp(1 - sigma, 0, 1) * 0.45,
+            lookX: isHopping ? 1.0 : 0.3,
+            lookY: 0
+          });
+        }
+
+        elPuddleDetails.innerHTML = detailsHTML;
+      }
+
+      // =========================================================================
+      // 9. MASTER FRAME RENDERER
+      // =========================================================================
+      function renderFrame(t, nowMs) {
+        const state = evaluateTimeline(t);
+        elPhaseLabel.textContent = state.phaseText;
+
+        // Outline color & stroke weight synced with current coat theme
+        elSilhouetteOutline.setAttribute("fill", coat.outline);
+        elSilhouetteOutline.setAttribute("stroke", coat.outline);
+        elSilhouetteOutline.setAttribute("stroke-width", "6.2");
+
+        elFillTail.setAttribute("fill", coat.pattern === "calico" ? coat.stripeAlt : coat.main);
+        elFillBody.setAttribute("fill", coat.main);
+        elFillMeniscus.setAttribute("fill", coat.main);
+        elFillPuddle.setAttribute("fill", coat.main);
+        elFillHead.setAttribute("fill", coat.main);
+
+        // Is any part of the cat still on the shelf / inside tube / pouring waterfall?
+        const inPostPourMode = t >= 0.802;
+
+        let visibleSlices = [];
+        let fPuddle = 0;
+        let waterfallContactSample = null;
+
+        if (!inPostPourMode) {
+          const allSlices = integrateCatSpine(state.sHead, t, state);
+
+          // Split slices between tube/waterfall (s <= S_PUDDLE_HIT + 5) and cushion puddle (s > S_PUDDLE_HIT)
+          let pouredCount = 0;
+          for (let i = 0; i < allSlices.length; i++) {
+            if (allSlices[i].s > S_PUDDLE_HIT) pouredCount++;
+            if (allSlices[i].s <= S_PUDDLE_HIT + 5.5) {
+              visibleSlices.push(allSlices[i]);
+            }
+          }
+          fPuddle = pouredCount / allSlices.length;
+          if (t >= 0.775) {
+            fPuddle = Math.max(fPuddle, smoothstep(0.775, 0.798, t));
+          }
+
+          if (visibleSlices.length >= 2) {
+            const frontCap = fPuddle > 0.05 ? 0.35 : 0.95;
+            const bodyD = buildRibbonPath(visibleSlices, frontCap, 0.95);
+            elOutBody.setAttribute("d", bodyD);
+            elFillBody.setAttribute("d", bodyD);
+            elClipBody.setAttribute("d", bodyD);
+            renderBodyMarkings(visibleSlices);
+
+            if (fPuddle > 0.01) {
+              waterfallContactSample = visibleSlices[visibleSlices.length - 1];
+            }
+          } else {
+            elOutBody.setAttribute("d", "");
+            elFillBody.setAttribute("d", "");
+            elClipBody.setAttribute("d", "");
+            renderBodyMarkings([]);
+          }
+
+          // ----------------- TAIL (Solid Swishing Tail -> Liquid Tube Tail!) -----------------
+          const rump = allSlices[0];
+          if (rump.s <= S_PUDDLE_HIT + 65) {
+            const tailSamples = [];
+            const tailSteps = 16;
+            const tailLen = lerp(54, 72, rump.liq);
+
+            for (let j = tailSteps; j >= 0; j--) {
+              const tf = j / tailSteps; // 1 near tip -> 0 at rump attachment
+              const tailS = rump.s - tf * tailLen;
+              if (tailS > S_PUDDLE_HIT + 4) continue;
+
+              const pipeR = pipeConfiningRadius(tailS);
+              const tailLiq = clamp((24 - pipeR) / 10, 0, 1);
+              const baseCurve = sampleCatCurve(tailS, state.crouchY + state.hopY, 0);
+
+              // When outside the tube (tailLiq -> 0), lift the tail into a happy swishing cartoon S-curve!
+              const wagFreq = state.wiggleAmt > 0.05 ? 24 : 3.2;
+              const wagAmp = state.wiggleAmt > 0.05 ? 14 : 9;
+              const wag = Math.sin(t * TAU * wagFreq - tf * 2.6) * wagAmp;
+              const freeLiftY = (-42 * Math.pow(tf, 0.85) + wag * tf) * (1 - tailLiq) * baseCurve.freeWeight;
+              const freePushX = (14 * tf * tf) * (1 - tailLiq) * baseCurve.freeWeight;
+
+              const rTail = lerp(8.0, 3.5, tf);
+              tailSamples.push({
+                x: baseCurve.x + freePushX,
+                y: baseCurve.y + freeLiftY,
+                tx: baseCurve.tx,
+                ty: baseCurve.ty,
+                nx: baseCurve.nx,
+                ny: baseCurve.ny,
+                rTop: rTail,
+                rBot: rTail
+              });
+            }
+
+            if (tailSamples.length >= 3) {
+              const tailD = buildRibbonPath(tailSamples, 0.9, 0.9);
+              elOutTail.setAttribute("d", tailD);
+              elFillTail.setAttribute("d", tailD);
+              elClipTail.setAttribute("d", tailD);
+
+              // Tabby tail rings / Tuxedo or Calico tail tip
+              let tMark = "";
+              if (coat.pattern === "tabby") {
+                for (const idx of [3, 7, 11]) {
+                  if (idx < tailSamples.length) {
+                    const ts = tailSamples[idx];
+                    tMark += `<circle cx="${fmt(ts.x)}" cy="${fmt(ts.y)}" r="${fmt(ts.rTop * 1.15)}" fill="${coat.stripe}" />`;
+                  }
+                }
+              } else if (coat.pattern === "tuxedo") {
+                const tip = tailSamples[0];
+                tMark += `<circle cx="${fmt(tip.x)}" cy="${fmt(tip.y)}" r="7" fill="${coat.belly}" />`;
+              }
+              elTailMarkings.innerHTML = tMark;
+            } else {
+              elOutTail.setAttribute("d", "");
+              elFillTail.setAttribute("d", "");
+              elTailMarkings.innerHTML = "";
+            }
+          } else {
+            elOutTail.setAttribute("d", "");
+            elFillTail.setAttribute("d", "");
+            elTailMarkings.innerHTML = "";
+          }
+
+          // ----------------- SPINE HEAD, EARS, FACE & PAWS (before head enters puddle) -----------------
+          const headSlice = allSlices[allSlices.length - 1];
+          const headInPuddle = smoothstep(S_PUDDLE_HIT - 16, S_PUDDLE_HIT + 12, headSlice.s);
+
+          if (headInPuddle < 0.98) {
+            // Smooth morph from proud lifted solid head (lambda=0) -> coaxial tube meniscus head (lambda=1)
+            const lambdaHead = smoothstep(S_FUNNEL_MOUTH - 10, S_TUBE_ENTRY - 2, headSlice.s);
+            const headLift = lerp(-15.5, 0.0, lambdaHead) * (1 - headInPuddle);
+            const hCx = headSlice.x + headSlice.nx * headLift + headSlice.tx * lerp(4.0, 2.0, lambdaHead);
+            const hCy = headSlice.y + headSlice.ny * headLift + headSlice.ty * lerp(4.0, 2.0, lambdaHead);
+
+            const hRx = lerp(25.0, 17.5, lambdaHead) * (1 - 0.35 * headInPuddle);
+            const hRy = Math.min(lerp(22.8, 14.3, lambdaHead), pipeConfiningRadius(headSlice.s) - 0.1);
+            const hAngle = headSlice.theta + (state.sniffAmt * 0.09 * (1 - lambdaHead));
+
+            if (fPuddle < 0.18) {
+              const headD = rotatedEllipsePath(hCx, hCy, hRx, hRy, hAngle);
+              elOutHead.setAttribute("d", headD);
+              elFillHead.setAttribute("d", headD);
+              elClipHead.setAttribute("d", headD);
+
+              // Forehead stripes / patches clipped to head dome
+              let hMark = "";
+              const deg = (hAngle * 180) / Math.PI;
+              if (coat.pattern === "tabby") {
+                hMark += `<g transform="translate(${fmt(hCx)}, ${fmt(hCy)}) rotate(${fmt(deg)})" fill="${coat.stripe}">`;
+                hMark += `<polygon points="-6,${fmt(-hRy - 2)} -3,${fmt(-hRy + 7)} 0,${fmt(-hRy - 2)}" />`;
+                hMark += `<polygon points="1,${fmt(-hRy - 2)} 4,${fmt(-hRy + 8)} 7,${fmt(-hRy - 2)}" />`;
+                hMark += `<polygon points="8,${fmt(-hRy - 2)} 11,${fmt(-hRy + 6)} 14,${fmt(-hRy - 2)}" />`;
+                hMark += `</g>`;
+              } else if (coat.pattern === "calico") {
+                hMark += `<g transform="translate(${fmt(hCx)}, ${fmt(hCy)}) rotate(${fmt(deg)})">`;
+                hMark += `<circle cx="${fmt(-hRx * 0.5)}" cy="${fmt(-hRy * 0.55)}" r="${fmt(hRx * 0.52)}" fill="${coat.stripe}" />`;
+                hMark += `<circle cx="${fmt(hRx * 0.45)}" cy="${fmt(-hRy * 0.58)}" r="${fmt(hRx * 0.42)}" fill="${coat.stripeAlt}" />`;
+                hMark += `</g>`;
+              }
+              elHeadMarkings.innerHTML = hMark;
+            }
+
+            // Ears: stream sleekly backward along tube tangent when liquid, perky upright when solid!
+            const earOpacity = 1 - smoothstep(0.05, 0.24, fPuddle);
+            if (earOpacity > 0.02) {
+              let earSVG = "";
+              if (lambdaHead < 0.65) {
+                earSVG = buildHeadEarsSVG(hCx, hCy, hAngle, hRx, hRy, lambdaHead, state.wiggleAmt);
+              } else {
+                // Sleek otter/liquid ears swept backward along -T inside the glass bore!
+                const backX = hCx - headSlice.tx * 7;
+                const backY = hCy - headSlice.ty * 7;
+                const eCols = coat.pattern === "calico" ? [coat.stripeAlt, coat.stripe] : [coat.main, coat.main];
+                for (let side = -1; side <= 1; side += 2) {
+                  const b1x = backX + headSlice.nx * (side * 4.5) + headSlice.tx * 3;
+                  const b1y = backY + headSlice.ny * (side * 4.5) + headSlice.ty * 3;
+                  const b2x = backX + headSlice.nx * (side * 11.2) - headSlice.tx * 3;
+                  const b2y = backY + headSlice.ny * (side * 11.2) - headSlice.ty * 3;
+                  const tx = backX + headSlice.nx * (side * 11.8) - headSlice.tx * 15.5;
+                  const ty = backY + headSlice.ny * (side * 11.8) - headSlice.ty * 15.5;
+                  const col = side < 0 ? eCols[0] : eCols[1];
+                  earSVG += `<path d="M ${fmt(b1x)} ${fmt(b1y)} Q ${fmt(lerp(b1x, tx, 0.55))} ${fmt(lerp(b1y, ty, 0.55))} ${fmt(tx)} ${fmt(ty)} Q ${fmt(lerp(b2x, tx, 0.55))} ${fmt(lerp(b2y, ty, 0.55))} ${fmt(b2x)} ${fmt(b2y)} Z" fill="${col}" stroke="${coat.outline}" stroke-width="2.4" stroke-linejoin="round" />`;
+                }
+              }
+              elEars.innerHTML = `<g opacity="${fmt(earOpacity)}">${earSVG}</g>`;
+            } else {
+              elEars.innerHTML = "";
+            }
+
+            // Face Expression Logic:
+            // Keep face camera-readable against front glass inside vertical bends (gentle tilt, eyes looking along flow!)
+            let eyeMode = "normal";
+            const periodicBlink = (t > 0.175 && t < 0.190) || (t > 0.515 && t < 0.530);
+            const funnelSqueeze = headSlice.s > S_FUNNEL_MOUTH + 4 && headSlice.s < S_TUBE_ENTRY + 28;
+            if (funnelSqueeze) eyeMode = "squeeze";
+            else if (periodicBlink) eyeMode = "blink";
+
+            const pupilScale = lerp(1.0, 1.42, state.wiggleAmt);
+            const faceAngle = lerp(hAngle, clamp(headSlice.theta * 0.24, -0.34, 0.34), lambdaHead);
+            const faceScaleY = lerp(clamp(hRy / 22.8, 0.62, 1.0), 0.70, lambdaHead);
+            const faceScaleX = lerp(1.0, 0.74, lambdaHead);
+            const faceLookX = lerp(state.sniffAmt > 0.1 ? 1.1 : 0.55, headSlice.tx * 0.9, lambdaHead);
+            const faceLookY = lerp(state.crouchY > 4 ? -0.35 : 0.05, headSlice.ty * 0.85, lambdaHead);
+
+            if (earOpacity > 0.02) {
+              elFace.innerHTML = `<g opacity="${fmt(earOpacity)}">${buildCatFaceSVG({
+                cx: hCx + headSlice.tx * (2.2 * lambdaHead),
+                cy: hCy + (1 - lambdaHead) * 1.5,
+                angle: faceAngle,
+                scaleX: faceScaleX,
+                scaleY: faceScaleY,
+                eyeMode,
+                pupilScale,
+                liquidAmt: lambdaHead,
+                lookX: faceLookX,
+                lookY: faceLookY
+              })}</g>`;
+            } else {
+              elFace.innerHTML = "";
+            }
+          } else {
+            elEars.innerHTML = "";
+            elFace.innerHTML = "";
+          }
+
+          // ----------------- 4 LEGS & PAWS (Trotting -> Kicking in Funnel -> Liquid Tube Toe-Beans!) -----------------
+          let backLegsHTML = "";
+          let frontLegsHTML = "";
+
+          const shoulderSlice = allSlices[Math.floor(allSlices.length * 0.78)];
+          const hipSlice = allSlices[Math.floor(allSlices.length * 0.12)];
+          const shelfFloorY = 230.5;
+
+          // Front Legs
+          if (shoulderSlice.s < S_PUDDLE_HIT - 8) {
+            const fLiq = smoothstep(S_FUNNEL_MOUTH - 8, S_TUBE_ENTRY - 4, shoulderSlice.s);
+            if (fLiq < 0.92) {
+              // Solid / Diving Front Legs on Shelf
+              const gait = Math.sin(t * TAU * 10) * 13 * state.trotAmp;
+              const diveAmt = smoothstep(0.282, 0.315, t) * (1 - fLiq);
+              const hipX = shoulderSlice.x;
+              const hipY = shoulderSlice.y + 13;
+
+              const f1x = lerp(hipX + 5 - gait + state.sniffAmt * 4, hipX + 28, diveAmt);
+              const f1y = lerp(shelfFloorY, shoulderSlice.y + 5, diveAmt);
+              const f2x = lerp(hipX + 12 + gait + state.sniffAmt * 5, hipX + 32, diveAmt);
+              const f2y = lerp(shelfFloorY, shoulderSlice.y + 9, diveAmt);
+
+              backLegsHTML += buildLegSVG(hipX + 3, hipY, f1x, f1y, 9.5, coat.secondary, coat.pawSock, false);
+              frontLegsHTML += buildLegSVG(hipX - 1, hipY, f2x, f2y, 10.2, coat.main, coat.pawSock, false);
+            } else {
+              // Streamlined Liquid Front Paws pressed cutely under chin inside glass tube!
+              const hs = allSlices[allSlices.length - 3];
+              if (hs.s < S_PUDDLE_HIT - 12) {
+                const px = hs.x + hs.nx * (hs.rBot * 0.62) + hs.tx * 7;
+                const py = hs.y + hs.ny * (hs.rBot * 0.62) + hs.ty * 7;
+                const pawCol = coat.pawSock || coat.main;
+                const ang = (hs.theta * 180) / Math.PI;
+                frontLegsHTML += `<g transform="translate(${fmt(px)}, ${fmt(py)}) rotate(${fmt(ang)})">`;
+                frontLegsHTML += `<ellipse cx="0" cy="0" rx="7.2" ry="3.8" fill="${pawCol}" stroke="${coat.outline}" stroke-width="2.0" />`;
+                frontLegsHTML += `<circle cx="3.2" cy="0.3" r="1.6" fill="${coat.beans}" />`;
+                frontLegsHTML += `</g>`;
+              }
+            }
+          }
+
+          // Hind Legs (with hilarious mid-air drumstick flutter-kick while wedged in funnel!!)
+          if (hipSlice.s < S_PUDDLE_HIT - 8) {
+            const hLiq = smoothstep(S_FUNNEL_MOUTH + 4, S_TUBE_ENTRY + 2, hipSlice.s);
+            if (hLiq < 0.94) {
+              const gait = Math.sin(t * TAU * 10 + Math.PI) * 13 * state.trotAmp;
+              const inFunnelKick = smoothstep(S_FUNNEL_MOUTH - 28, S_FUNNEL_MOUTH + 2, shoulderSlice.s) * (1 - hLiq);
+              const hipX = hipSlice.x;
+              const hipY = hipSlice.y + 13 * (1 - inFunnelKick * 0.45);
+
+              if (inFunnelKick > 0.25) {
+                // Comedic mid-air kicking drumsticks with visible pink toe beans!
+                const kick = Math.sin(t * TAU * 24) * 15 * inFunnelKick;
+                const k1x = hipX - 24 * (1 - hLiq * 0.5);
+                const k1y = hipY - 6 + kick;
+                const k2x = hipX - 26 * (1 - hLiq * 0.5);
+                const k2y = hipY + 7 - kick;
+                backLegsHTML += buildLegSVG(hipX, hipY - 3, k1x, k1y, 10.0, coat.secondary, coat.pawSock, true, Math.PI + 0.2);
+                frontLegsHTML += buildLegSVG(hipX, hipY + 3, k2x, k2y, 10.8, coat.main, coat.pawSock, true, Math.PI - 0.2);
+              } else {
+                const b1x = hipX - 4 - gait;
+                const b2x = hipX + 3 + gait;
+                backLegsHTML += buildLegSVG(hipX - 1, hipY, b1x, shelfFloorY, 10.0, coat.secondary, coat.pawSock, false);
+                frontLegsHTML += buildLegSVG(hipX - 4, hipY, b2x, shelfFloorY, 10.8, coat.main, coat.pawSock, false);
+              }
+            } else {
+              // Streamlined Liquid Hind Paws with tiny pink toe-beans gliding inside the glass tube!
+              const rs = allSlices[2];
+              if (rs.s > S_TUBE_ENTRY && rs.s < S_PUDDLE_HIT - 10) {
+                const px = rs.x + rs.nx * (rs.rBot * 0.56);
+                const py = rs.y + rs.ny * (rs.rBot * 0.56);
+                const pawCol = coat.pawSock || coat.main;
+                const ang = (rs.theta * 180) / Math.PI;
+                frontLegsHTML += `<g transform="translate(${fmt(px)}, ${fmt(py)}) rotate(${fmt(ang)})">`;
+                frontLegsHTML += `<ellipse cx="0" cy="0" rx="7.0" ry="3.8" fill="${pawCol}" stroke="${coat.outline}" stroke-width="2.0" />`;
+                frontLegsHTML += `<circle cx="-2.8" cy="0.2" r="1.7" fill="${coat.beans}" />`;
+                frontLegsHTML += `<circle cx="-5.0" cy="-1.2" r="0.9" fill="${coat.beans}" />`;
+                frontLegsHTML += `<circle cx="-5.0" cy="1.5" r="0.9" fill="${coat.beans}" />`;
+                frontLegsHTML += `</g>`;
+              }
+            }
+          }
+
+          elBackLegs.innerHTML = backLegsHTML;
+          elFrontLegs.innerHTML = frontLegsHTML;
+
+          // ----------------- TRAILING SURFACE-TENSION FUR DROPLETS & SPLASHES -----------------
+          let dropsHTML = "";
+          const tailEndS = rump.s - 72;
+          if (tailEndS > S_TUBE_ENTRY + 8 && tailEndS < S_PUDDLE_HIT + 18) {
+            const dropSpecs = [
+              { gap: 14 + 5 * Math.sin(t * TAU * 7), r: 4.8 },
+              { gap: 29 + 6 * Math.cos(t * TAU * 6), r: 3.3 }
+            ];
+            for (const ds of dropSpecs) {
+              const sDrop = tailEndS - ds.gap;
+              if (sDrop > S_TUBE_ENTRY + 4 && sDrop < S_PUDDLE_HIT - 4) {
+                const dp = sampleMasterCurve(sDrop);
+                const dropCol = coat.pattern === "calico" ? coat.stripe : coat.main;
+                dropsHTML += `<circle cx="${fmt(dp.x)}" cy="${fmt(dp.y)}" r="${fmt(ds.r)}" fill="${dropCol}" stroke="${coat.outline}" stroke-width="2.3" />`;
+                dropsHTML += `<circle cx="${fmt(dp.x - ds.r * 0.3)}" cy="${fmt(dp.y - ds.r * 0.3)}" r="${fmt(ds.r * 0.28)}" fill="#ffffff" opacity="0.75" />`;
+              }
+            }
+          }
+
+          // Tiny Puddle Splash Droplets during waterfall pour & final plop!
+          if (fPuddle > 0.06 && t < 0.805) {
+            for (let k = 0; k < 3; k++) {
+              const sp = ((t * 14 + k * 0.33) % 1);
+              const dir = k === 0 ? -1 : k === 1 ? 1 : -0.6;
+              const sx = 885 + dir * (18 + 38 * sp);
+              const sy = 442 - (24 * sp * (1 - sp) * 4) + sp * 6;
+              const sr = 3.6 * (1 - sp * 0.7);
+              if (sr > 1.1) {
+                dropsHTML += `<circle cx="${fmt(sx)}" cy="${fmt(sy)}" r="${fmt(sr)}" fill="${coat.main}" stroke="${coat.outline}" stroke-width="2.0" />`;
+              }
+            }
+          }
+          elDroplets.innerHTML = dropsHTML;
+
+          // ----------------- GRADUATED CYLINDER LIVE GLOW (x = 515) -----------------
+          for (let g = 0; g < gradTicks.length; g++) {
+            const tickEl = gradTicks[g];
+            const gy = parseFloat(tickEl.dataset.y);
+            // Map y in [370..200] to s in [S_CLIMB_START .. S_CLIMB_END]
+            const sTick = S_CLIMB_START + (370 - gy);
+            const active = sTick >= rump.s && sTick <= headSlice.s;
+            tickEl.setAttribute("stroke", active ? "#ffffff" : "#3e6076");
+            tickEl.setAttribute("opacity", active ? "1" : "0.75");
+          }
+          for (let g = 0; g < gradLabels.length; g++) {
+            const lbl = gradLabels[g];
+            const gy = parseFloat(lbl.dataset.y);
+            const sTick = S_CLIMB_START + (370 - gy);
+            const active = sTick >= rump.s && sTick <= headSlice.s;
+            lbl.setAttribute("transform", active ? `translate(-2, 0)` : "");
+            lbl.setAttribute("opacity", active ? "1" : "0.85");
+          }
+        } else {
+          // Pure Cushion Mode (t >= 0.802: Melted Puddle Beat -> Floof Pop -> Reset Hop)
+          fPuddle = 1.0;
+          elOutBody.setAttribute("d", "");
+          elFillBody.setAttribute("d", "");
+          elClipBody.setAttribute("d", "");
+          renderBodyMarkings([]);
+          elOutTail.setAttribute("d", "");
+          elFillTail.setAttribute("d", "");
+          elTailMarkings.innerHTML = "";
+          elBackLegs.innerHTML = "";
+          elFrontLegs.innerHTML = "";
+          elEars.innerHTML = "";
+          elFace.innerHTML = "";
+          elDroplets.innerHTML = "";
+
+          for (const tickEl of gradTicks) {
+            tickEl.setAttribute("stroke", "#3e6076");
+            tickEl.setAttribute("opacity", "0.75");
+          }
+        }
+
+        // Render Puddle / Spring Reformation / Bounding Cat on Right Cushion
+        renderPuddleAndReformedCat(t, fPuddle, waterfallContactSample);
+
+        // ----------------- CARTOON ACTION FX & CLICK MEOWS -----------------
+        let fxHTML = "";
+
+        // 1. Sniff lines near funnel mouth (t = 0.12 .. 0.19)
+        if (state.sniffAmt > 0.25) {
+          const op = state.sniffAmt * 0.85;
+          const pulse = 1.8 * Math.sin(t * TAU * 18);
+          fxHTML += `<g stroke="#5b7a8c" stroke-width="2" stroke-linecap="round" opacity="${fmt(op)}">`;
+          fxHTML += `<line x1="${fmt(224 + pulse)}" y1="165" x2="${fmt(232 + pulse)}" y2="161" />`;
+          fxHTML += `<line x1="${fmt(226 + pulse)}" y1="173" x2="${fmt(234 + pulse)}" y2="172" />`;
+          fxHTML += `</g>`;
+        }
+
+        // 2. Butt-wiggle comic shake arcs around rump (t = 0.21 .. 0.28)
+        if (state.wiggleAmt > 0.2) {
+          const op = state.wiggleAmt * 0.9;
+          const jit = Math.sin(t * TAU * 26) * 3;
+          fxHTML += `<g fill="none" stroke="${coat.outline}" stroke-width="2.2" stroke-linecap="round" opacity="${fmt(op)}">`;
+          fxHTML += `<path d="M 118 ${fmt(162 + jit)} Q 126 ${fmt(152 + jit)} 138 ${fmt(155 + jit)}" />`;
+          fxHTML += `<path d="M 113 ${fmt(170 + jit)} Q 123 ${fmt(158 + jit)} 136 ${fmt(161 + jit)}" />`;
+          fxHTML += `</g>`;
+        }
+
+        // 3. Funnel "*SCHLOOP!*" pop ticks right when butt gets sucked into pipe (t = 0.365 .. 0.398)
+        if (t > 0.362 && t < 0.400) {
+          const p = (t - 0.362) / 0.038;
+          const op = Math.sin(p * Math.PI);
+          const rad = 16 + 22 * p;
+          fxHTML += `<g stroke="${coat.accent || "#e86f2c"}" stroke-width="2.6" stroke-linecap="round" opacity="${fmt(op)}">`;
+          for (const ang of [2.5, 3.0, 3.35, 3.8]) {
+            const x0 = 236 + Math.cos(ang) * (rad * 0.65);
+            const y0 = 186 + Math.sin(ang) * (rad * 0.65);
+            const x1 = 236 + Math.cos(ang) * rad;
+            const y1 = 186 + Math.sin(ang) * rad;
+            fxHTML += `<line x1="${fmt(x0)}" y1="${fmt(y0)}" x2="${fmt(x1)}" y2="${fmt(y1)}" />`;
+          }
+          fxHTML += `</g>`;
+        }
+
+        // 4. "Floof Pop!" Sparkles & Purr Heart on reformation (t = 0.845 .. 0.920)
+        if (t > 0.845 && t < 0.922) {
+          const p = (t - 0.845) / 0.077;
+          const op = Math.sin(Math.pow(p, 0.7) * Math.PI);
+          const rise = 18 * p;
+          // Heart
+          const hx = 924 + 6 * p;
+          const hy = 352 - rise;
+          fxHTML += `<g transform="translate(${fmt(hx)}, ${fmt(hy)}) scale(${fmt(0.75 + 0.35 * Math.sin(p * Math.PI))})" opacity="${fmt(op)}">`;
+          fxHTML += `<path d="M 0 4 C -6 -3 -12 2 -7 9 L 0 15 L 7 9 C 12 2 6 -3 0 4 Z" fill="#ff5e7e" stroke="${coat.outline}" stroke-width="1.6" stroke-linejoin="round" />`;
+          fxHTML += `</g>`;
+          // Golden 4-point sparkles
+          const stars = [
+            { x: 854 - 10 * p, y: 364 - rise * 0.8, s: 0.9 },
+            { x: 938 + 8 * p, y: 382 - rise * 0.6, s: 0.7 }
+          ];
+          for (const st of stars) {
+            fxHTML += `<path transform="translate(${fmt(st.x)}, ${fmt(st.y)}) scale(${st.s})" opacity="${fmt(op)}" d="M 0 -8 Q 0 0 8 0 Q 0 0 0 8 Q 0 0 -8 0 Q 0 0 0 -8 Z" fill="#fbbf24" stroke="${coat.outline}" stroke-width="1.3" stroke-linejoin="round" />`;
+          }
+        }
+
+        // 5. Interactive Click Meow / Bloop Bubbles
+        for (let m = clickMeows.length - 1; m >= 0; m--) {
+          const item = clickMeows[m];
+          const age = (nowMs - item.born) / 950;
+          if (age >= 1) {
+            clickMeows.splice(m, 1);
+            continue;
+          }
+          const op = 1 - Math.pow(age, 1.6);
+          const y = item.y - 38 * age;
+          fxHTML += `<g transform="translate(${fmt(item.x)}, ${fmt(y)})" opacity="${fmt(op)}">`;
+          fxHTML += `<rect x="-34" y="-15" width="68" height="24" rx="12" fill="#fffdf8" stroke="${coat.outline}" stroke-width="2.2" />`;
+          fxHTML += `<text x="0" y="1" text-anchor="middle" font-size="11.5" font-weight="800" fill="${coat.outline}">${item.label}</text>`;
+          fxHTML += `</g>`;
+        }
+
+        elFx.innerHTML = fxHTML;
+      }
+
+      // =========================================================================
+      // 10. ANIMATION LOOP & INTERACTIVE CONTROLS
+      // =========================================================================
+      let currentT = 0;
+      let isPlaying = true;
+      let isScrubbing = false;
+      let speedMultiplier = 1.0;
+      let lastTimestamp = performance.now();
+
+      const btnPlay = document.getElementById("btn-play");
+      const playIcon = document.getElementById("play-icon");
+      const playText = document.getElementById("play-text");
+
+      function updatePlayButtonUI() {
+        if (isPlaying) {
+          playIcon.innerHTML = "&#10074;&#10074;";
+          playText.textContent = "Pause";
+        } else {
+          playIcon.innerHTML = "&#9654;";
+          playText.textContent = "Play";
+        }
+      }
+
+      btnPlay.addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        updatePlayButtonUI();
+      });
+
+      elScrubber.addEventListener("pointerdown", () => {
+        isScrubbing = true;
+      });
+      window.addEventListener("pointerup", () => {
+        isScrubbing = false;
+      });
+      elScrubber.addEventListener("input", () => {
+        currentT = parseFloat(elScrubber.value) % 1;
+        renderFrame(currentT, performance.now());
+      });
+
+      // Coat switcher
+      document.getElementById("coat-buttons").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-coat]");
+        if (!btn) return;
+        const key = btn.dataset.coat;
+        if (!COATS[key]) return;
+        currentCoatKey = key;
+        coat = COATS[key];
+        document.querySelectorAll("#coat-buttons button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderFrame(currentT, performance.now());
+      });
+
+      // Speed switcher
+      document.getElementById("speed-buttons").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-speed]");
+        if (!btn) return;
+        speedMultiplier = parseFloat(btn.dataset.speed) || 1;
+        document.querySelectorAll("#speed-buttons button").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+
+      // Keyboard shortcuts (Space = Play/Pause, Left/Right = scrub)
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && document.activeElement !== btnPlay) {
+          e.preventDefault();
+          isPlaying = !isPlaying;
+          updatePlayButtonUI();
+        } else if (e.code === "ArrowRight") {
+          currentT = (currentT + 0.015) % 1;
+          elScrubber.value = currentT.toFixed(4);
+          renderFrame(currentT, performance.now());
+        } else if (e.code === "ArrowLeft") {
+          currentT = (currentT - 0.015 + 1) % 1;
+          elScrubber.value = currentT.toFixed(4);
+          renderFrame(currentT, performance.now());
+        }
+      });
+
+      // Click on stage for a cute floating "meow~" / "bloop!" bubble
+      const svgStage = document.getElementById("stage");
+      svgStage.addEventListener("click", (e) => {
+        const pt = svgStage.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const svgP = pt.matrixTransform(svgStage.getScreenCTM().inverse());
+        const isLiquidNow = currentT >= 0.34 && currentT <= 0.83;
+        const words = isLiquidNow
+          ? ["bloop~", "slurp!", "glug~", "100% liquid"]
+          : ["meow!", "mrrp~", "purrr ♥", "nya~"];
+        const label = words[Math.floor(Math.random() * words.length)];
+        clickMeows.push({
+          x: clamp(svgP.x, 55, 1025),
+          y: clamp(svgP.y - 12, 40, 560),
+          label,
+          born: performance.now()
+        });
+        if (!isPlaying) renderFrame(currentT, performance.now());
+      });
+
+      // Expose deterministic frame setter for headless inspection / testing
+      window.setAnimationProgress = (progress, coatName) => {
+        isPlaying = false;
+        updatePlayButtonUI();
+        if (coatName && COATS[coatName]) {
+          currentCoatKey = coatName;
+          coat = COATS[coatName];
+          document.querySelectorAll("#coat-buttons button").forEach((b) =>
+            b.classList.toggle("active", b.dataset.coat === coatName)
+          );
+        }
+        currentT = ((progress % 1) + 1) % 1;
+        elScrubber.value = currentT.toFixed(4);
+        renderFrame(currentT, performance.now());
+      };
+
+      // Support ?t=0.5&coat=mochi query params for instant keyframe previewing!
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("coat") && COATS[params.get("coat")]) {
+        currentCoatKey = params.get("coat");
+        coat = COATS[currentCoatKey];
+        document.querySelectorAll("#coat-buttons button").forEach((b) =>
+          b.classList.toggle("active", b.dataset.coat === currentCoatKey)
+        );
+      }
+      if (params.has("t")) {
+        const qT = parseFloat(params.get("t"));
+        if (!Number.isNaN(qT)) {
+          isPlaying = false;
+          updatePlayButtonUI();
+          currentT = ((qT % 1) + 1) % 1;
+          elScrubber.value = currentT.toFixed(4);
+        }
+      }
+
+      function tick(now) {
+        const dt = Math.min((now - lastTimestamp) / 1000, 0.08);
+        lastTimestamp = now;
+
+        if (isPlaying && !isScrubbing) {
+          currentT = (currentT + (dt * speedMultiplier) / LOOP_SECONDS) % 1;
+          elScrubber.value = currentT.toFixed(4);
+        }
+
+        renderFrame(currentT, now);
+        requestAnimationFrame(tick);
+      }
+
+      renderFrame(currentT, performance.now());
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

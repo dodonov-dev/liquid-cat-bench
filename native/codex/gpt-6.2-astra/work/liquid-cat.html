@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquid Cat</title>
+<style>
+:root{color-scheme:light;--ink:#332d43;--paper:#fbf8ef;--accent:#fa9958}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:16px system-ui,sans-serif}
+main{width:min(1080px,93vw);padding:clamp(12px,2vh,28px) 0}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 2px 19px}
+h1{font:900 clamp(34px,5.1vw,65px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.08em;margin:0}h1 i{font-weight:normal;letter-spacing:-.085em}
+button{color:inherit;cursor:pointer;font:inherit;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #735bb7;outline-offset:4px}
+#loop{border:1.5px solid var(--ink);background:transparent;border-radius:30px;padding:8px 13px;display:flex;align-items:center;gap:7px;font:600 12px system-ui}#loop[aria-pressed=true] .led{background:#96b894}.led{border:1.5px solid var(--ink);border-radius:100%;width:9px;height:9px}
+.player{border:2px solid var(--ink);border-radius:19px;overflow:hidden;background:#fffdf6;box-shadow:0 4px 0 var(--ink)}
+.stage{display:block;width:100%;height:auto}.controls{border-top:2px solid var(--ink);padding:13px 20px;display:flex;align-items:center;gap:18px}
+.ctrl{border:0;background:transparent;display:grid;place-items:center;width:37px;height:37px;border-radius:100%}.ctrl:hover{background:#eee8e2}#play{background:var(--ink);color:var(--paper);flex-shrink:0}#play:hover{background:#574967}
+time,.duration{font:12px 'Courier New',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}time{min-width:32px}.duration{opacity:.6}
+input{--progress:0%;flex:1;min-width:20px;cursor:pointer;appearance:none;background:transparent;height:32px;margin:0}
+input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--ink) var(--progress),#dcd5e0 var(--progress));border-radius:10px;height:5px}
+input::-moz-range-track{background:#dcd5e0;border-radius:10px;height:5px}input::-moz-range-progress{background:var(--ink);height:5px}
+input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border:2px solid var(--ink);background:var(--accent);border-radius:100%;margin-top:-5px}input::-moz-range-thumb{width:12px;height:12px;border:2px solid var(--ink);background:var(--accent);border-radius:100%}
+@media(max-width:600px){main{width:96vw}header{margin:0 4px 12px}.controls{gap:9px;padding:8px 9px}.player{border-radius:12px}}
+</style></head>
+<body><main><header><h1><i>Liquid</i> Cat</h1><button id="loop" aria-pressed="true" aria-label="Loop animation"><span class="led"></span><span id="loopText">Loop on</span></button></header>
+<section class="player" aria-label="Liquid Cat animation player">
+<svg class="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 52 920 422" role="img" aria-labelledby="sceneTitle sceneDesc">
+<title id="sceneTitle">Liquid Cat</title><desc id="sceneDesc">An orange tabby squeezes through a winding glass tube, pours into a blue ceramic bowl, and springs back to its perch.</desc>
+<defs>
+ <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#6a597a" opacity=".39"/></pattern>
+ <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" fill="none" stroke="#483855" stroke-width="1" opacity=".26"/></pattern>
+ <pattern id="tiles" width="68" height="24" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><path d="M0 0H34V12H68V24H34V12H0Z" fill="#eadac2"/></pattern>
+ <linearGradient id="wall" x2="0.9" y2="1"><stop stop-color="#ede5f8"/><stop offset="1" stop-color="#e0d1ee"/></linearGradient>
+ <linearGradient id="bowlGlaze" x2="0.3" y2="1"><stop stop-color="#bcdce0"/><stop offset="1" stop-color="#8cb7c2"/></linearGradient>
+ <path id="pipe" d="M320 242H383C449 242 412 148 477 148C551 148 488 310 565 310H654C689 310 709 330 709 362"/>
+ <g id="spark" fill="#fffbef" stroke="#685571" stroke-width="1.6"><path d="M0 -10Q1 -1 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -1 0 -10Z"/></g>
+ <g id="fish" fill="#456074"><path d="M-11 0Q-4 -9 5 -2L11 -6V6L5 2Q-4 9 -11 0Z"/><circle cx="-6" cy="-1" r="1.2" fill="#ccedf0"/></g>
+</defs>
+<rect width="920" height="470" fill="url(#wall)"/>
+<path d="M644 52H709L460 405H395ZM728 52H755L506 405H479Z" fill="#fff9ee" opacity=".23"/>
+<path d="M0 402H920V474H0Z" fill="#f3e8d4"/><path d="M0 444H920V474H0Z" fill="url(#tiles)" opacity=".8"/>
+<path d="M0 402H920" stroke="#75647a" stroke-width="2"/>
+<ellipse cx="437" cy="429" rx="342" ry="10" fill="#8f789a" opacity=".13"/>
+<use href="#spark" transform="translate(95 168) scale(.8)"/><use href="#spark" transform="translate(107 157) scale(.38)"/>
+<use href="#spark" transform="translate(793 247) scale(1.05)"/><use href="#spark" transform="translate(808 235) scale(.47)"/>
+<g font-family="ui-monospace,monospace" font-size="10" font-weight="600" letter-spacing="1.5" fill="#64536d"><text x="284" y="164">INTAKE</text><text x="700" y="264">OUTLET</text></g>
+<g fill="none" stroke="#786880" stroke-width="1.3"><path d="M309 171V182L322 195V211"/><path d="M723 270V285L710 301"/></g>
+<!-- The launch platform and bolted glass stand. -->
+<g stroke="#3b3349" stroke-width="2.8" stroke-linejoin="round">
+ <path d="M70 281H303V422H70Z" fill="#99a8cf"/><path d="M281 281H303V422H281Z" fill="#828fb7"/><path d="M281 281H303V422H281Z" fill="url(#hatch)" stroke="none"/>
+ <rect x="61" y="273" width="249" height="14" rx="6" fill="#c6d1e8"/><path d="M81 299H269V409H81Z" fill="#b3bfde"/>
+ <path d="M89 305V401H263" fill="none" stroke="#d3daf0" stroke-width="2"/>
+ <g fill="#e1def1" stroke-width="1.5"><circle cx="93" cy="310" r="3"/><circle cx="257" cy="310" r="3"/><circle cx="93" cy="398" r="3"/><circle cx="257" cy="398" r="3"/></g>
+ <g transform="translate(174 354)" fill="#7886ad" stroke="none"><path d="M-19 9C-19 3 -12 1 -9 -6Q0 -17 9 -6C12 1 19 3 19 9Q18 19 7 15Q0 12 -7 15Q-18 19 -19 9Z"/><ellipse cx="-21" cy="-6" rx="5.6" ry="8" transform="rotate(-16 -21 -6)"/><ellipse cx="-8" cy="-17" rx="5.6" ry="8"/><ellipse cx="7" cy="-17" rx="5.6" ry="8"/><ellipse cx="20" cy="-6" rx="5.6" ry="8" transform="rotate(18 20 -6)"/></g>
+ <path d="M584 321H594V414H584Z" fill="#aea0b8"/><path d="M566 414Q568 408 575 408H604Q611 408 613 414L616 422H562Z" fill="#c5b6c8"/>
+</g>
+<g fill="none" stroke-linejoin="round"><use href="#pipe" stroke="#3b3349" stroke-width="38"/><use href="#pipe" stroke="#aac7d1" stroke-width="33"/><use href="#pipe" stroke="#d3e6e9" stroke-width="24"/></g>
+<ellipse cx="320" cy="242" rx="6.8" ry="18" fill="#869eb4" stroke="#42384e" stroke-width="2"/>
+<ellipse cx="709" cy="362" rx="18" ry="5.5" fill="#849dae" stroke="#42384e" stroke-width="2"/>
+<!-- Back half of the dish. Its front rim sits in front of the cat. -->
+<ellipse cx="718" cy="426" rx="101" ry="8" fill="#927c97" opacity=".2"/>
+<ellipse cx="718" cy="395" rx="104" ry="13" fill="#759da9" stroke="#3b3349" stroke-width="3"/>
+<ellipse id="perchShadow" cx="211" cy="273" rx="64" ry="4.3" fill="#57465d" opacity=".22"/>
+<g id="cat" stroke-linejoin="round" stroke-linecap="round"></g>
+<g id="glassFront" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M327 228H380M418 194C428 165 440 138 469 136M481 136Q490 137 497 143M519 217C516 263 525 301 547 315M604 296H643M670 299L678 303M699 327Q707 339 708 349" stroke="#fffdf5" stroke-width="4" opacity=".85"/>
+ <path d="M327 255H372M446 165Q458 151 469 151M553 322Q561 325 573 325H637" stroke="#77899e" stroke-width="1.5" opacity=".72"/>
+ <!-- Lips and two flanged joints. -->
+ <g fill="#c0d7dc" stroke="#3d364b" stroke-width="2.3">
+ <path d="M323 222H329Q324 242 329 262H322Q316 243 323 222Z"/>
+ <path d="M383 223L389 222Q395 241 392 259L386 261Q386 239 383 223Z"/>
+ <path d="M577 291Q584 288 587 292V328Q583 332 577 329Z"/>
+ <path d="M690 355Q709 362 728 355V362Q709 371 690 362Z"/></g>
+ <path d="M325 226L324 233M580 294V301M696 359L703 360" stroke="#fffdf7" stroke-width="2"/>
+</g>
+<g stroke="#3b3349" stroke-width="2.8" stroke-linejoin="round">
+ <path d="M615 396Q717 416 821 396Q810 422 777 431Q719 442 658 429Q630 422 615 396Z" fill="url(#bowlGlaze)"/>
+ <path d="M614 393Q716 413 822 393L820 400Q715 421 616 400Z" fill="#d9eae6"/>
+ <path d="M662 430Q716 440 773 431" fill="none" stroke="#698b9c" stroke-width="2"/></g>
+<use href="#fish" transform="translate(717 422)"/><use href="#fish" transform="translate(678 419) scale(.7)"/><use href="#fish" transform="translate(757 419) scale(.7)"/>
+</svg>
+<div class="controls"><button class="ctrl" id="play" aria-label="Pause animation"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" fill="currentColor"/></svg></button><time id="elapsed">0:00</time><input id="seek" type="range" min="0" max="12" value="0" step=".001" aria-label="Animation position"><span class="duration">0:12</span><button class="ctrl" id="restart" aria-label="Restart animation" title="Restart animation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button></div>
+</section></main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+const cat=byId('cat'), ink='#3a2b3c', fur='#f5984d', cream='#ffe5af', stripe='#b95132';
+const parts=[];
+function shape(d,fill,stroke='none',width=0,kind=''){
+ const el=document.createElementNS(ns,'path');
+ for(const [k,v] of Object.entries({d,fill,stroke,'stroke-width':width}))el.setAttribute(k,v);
+ cat.append(el);
+ const contours=[];
+ for(const subpath of d.match(/M[^M]+/g)){
+ el.setAttribute('d',subpath);
+ const length=el.getTotalLength(), steps=Math.ceil(length/2.5), points=[];
+ for(let i=0;i<=steps;i++){const p=el.getPointAtLength(length*i/steps);points.push([p.x,p.y]);}
+ contours.push({points,closed:/z\s*$/i.test(subpath)});
+ }
+ parts.push({el,contours,kind,width});
+}
+// Draw the curled tail behind the body so its tip can flick independently.
+shape('M-42 26C-63 35 -83 26 -90 8C-95 -6 -91 -23 -81 -26C-72 -28 -68 -19 -72 -11C-80 3 -70 15 -55 10L-42 12Z',fur,ink,3.3,'tail');
+shape('M-91 -12Q-87 -26 -80 -25Q-69 -27 -72 -15Q-82 -18 -91 -9Z',cream,'none',0,'tail');
+shape('M-91 -3Q-83 -7 -76 -4L-76 1Q-83 -2 -90 3Z',stripe,'none',0,'tail');
+shape('M-85 16Q-81 9 -76 8L-73 12Q-78 14 -81 22Z',stripe,'none',0,'tail');
+shape('M-64 28C-73 14 -69 -6 -58 -20C-49 -32 -37 -40 -18 -43Q-5 -54 12 -54C30 -51 44 -34 44 -12L46 20Q51 23 54 28Q57 37 46 37H-41Q-58 38 -64 28Z',fur,ink,3.3);
+shape('M-50 -26Q-43 -32 -39 -33Q-36 -23 -43 -13Q-45 -21 -50 -26ZM-33 -37L-23 -41Q-22 -30 -29 -22Q-29 -32 -33 -37Z',stripe);
+shape('M2 -30C21 -37 36 -20 36 0L42 26Q36 34 22 33Q17 14 9 10Q-6 -4 2 -30Z',cream);
+shape('M-59 13Q-43 0 -29 14Q-25 21 -30 28Q-20 27 -17 33M-14 3Q-17 16 -12 30Q-15 35 -7 36H6Q11 36 10 31M22 1Q22 15 26 26Q20 29 24 35', 'none',ink,2.4);
+shape('M-5 30L-4 35M2 30L3 35M33 31L34 35M40 31L41 35','none',ink,1.8);
+shape('M-13 -51Q-20 -66 -16 -82Q-14 -88 -8 -84L11 -71Q22 -76 36 -73L55 -86Q60 -90 63 -82L65 -57Q76 -47 73 -33L78 -28L71 -25L75 -20L66 -19Q55 -7 31 -6Q8 -4 -6 -14L-16 -14L-13 -21L-21 -23L-16 -29Q-22 -41 -13 -51Z',fur,ink,3.2);
+shape('M-12 -78L3 -68L-10 -59Z','#eea197');shape('M47 -67L58 -78L60 -61Z','#eea197');
+shape('M13 -70L21 -72Q23 -65 20 -57Q16 -62 13 -70ZM26 -72L34 -71Q34 -63 29 -58Q29 -67 26 -72Z',stripe);
+shape('M-14 -40Q-6 -38 -3 -33Q-11 -33 -15 -35ZM-14 -30Q-5 -29 -2 -25L-12 -26ZM70 -45Q64 -44 60 -38L71 -40Z',stripe);
+shape('M10 -33Q16 -40 28 -34Q32 -31 36 -32Q51 -39 58 -33Q68 -24 54 -17Q42 -11 24 -14Q8 -15 7 -23Q6 -29 10 -33Z',cream);
+for(const x of [12,47]){
+ shape('M'+(x-5)+' -44c0 -5 2 -9 6 -9s6 4 5 9c0 5 -2 8 -6 8s-5 -4 -5 -8z',ink,'none',0,'eye');
+ shape('M'+(x-1)+' -48a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0z','#fff8e9','none',0,'eye');
+}
+shape('M25 -32Q31 -35 36 -32Q37 -30 32 -26Q30 -24 27 -27Q23 -30 25 -32Z','#915052',ink,1.5);
+shape('M31 -26Q31 -19 24 -21M31 -26Q34 -20 39 -23','none',ink,1.7);
+shape('M6 -27L-13 -30M5 -23L-14 -21M57 -29L75 -34M58 -25L77 -24','none',ink,1.45);
+</script>
+<script>
+const pipe=byId('pipe'), length=pipe.getTotalLength();
+const clamp=n=>Math.max(0,Math.min(1,n));
+function ease(n){n=clamp(n);return n*n*(3-2*n);}
+const mix=(a,b,t)=>a+(b-a)*t;
+const samples=Array.from({length:Math.ceil(length)+1},(_,i)=>{
+ const s=Math.min(length,i),p=pipe.getPointAtLength(s);
+ const a=pipe.getPointAtLength(Math.max(0,s-.5)),b=pipe.getPointAtLength(Math.min(length,s+.5));
+ const h=Math.hypot(b.x-a.x,b.y-a.y);
+ return [p.x,p.y,-(b.y-a.y)/h,(b.x-a.x)/h];
+});
+const seconds=12,stretch=1.86,startX=211,startY=236,destination=722;
+let position=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,looping=true;
+const glassFront=byId('glassFront');
+function frame(t){
+ if(t>7.72 && cat.previousElementSibling!==glassFront)glassFront.after(cat);
+ if(t<=7.72 && cat.nextElementSibling!==glassFront)glassFront.before(cat);
+ const travel=mix((startX-320)*stretch,length+350,ease((t-1.05)/6.7));
+ const reform=ease((t-7.7)/.78);
+ const wobble=Math.max(0,t-8.48);
+ const rebound=t>8.48?Math.sin(wobble*14)*Math.exp(-wobble*5)*.11:0;
+ const windup=Math.sin(Math.PI*clamp((t-.52)/.67));
+ const jump=clamp((t-9.78)/1.47), flight=Math.sin(jump*Math.PI);
+ const turn=ease((t-9.45)/.28)-ease((t-11.35)/.31);
+ const crouch=Math.sin(Math.PI*clamp((t-9.42)/.45))*.22+Math.sin(Math.PI*clamp((t-11.16)/.42))*.2;
+ const blink=[.39,8.85,11.67].reduce((n,c)=>Math.min(n,.06+.94*ease(Math.abs(t-c)/.09)),1);
+ const breath=1+.016*Math.sin(t*Math.PI*2/3);
+ const tailWave=Math.sin(t*Math.PI*2/1.5);
+ const squash=1+windup*.13;
+ function map(x,y,kind){
+  if(kind==='eye')y=-42+(y+42)*blink;
+  if(kind==='tail'){const tip=clamp((-x-58)/26);y+=tip*tailWave*3;x+=tip*Math.sin(t*4+.4)*2;}
+  if(t>7.72){
+   const landing=mix(365,startY,ease(jump))-144*flight;
+   const bodyScale=(1-crouch+rebound)*breath;
+   const sy=mix(.22,bodyScale,reform),sx=mix(1.02,1+crouch*.48-rebound*.45,reform)*(1-2*turn);
+   const cx=mix(destination,startX,ease(jump));
+   return [cx+x*sx,landing+37+(y-37)*sy];
+  }
+  const d=travel+x*stretch;
+  if(d<0){
+   const pressure=ease(1+d/117);
+   const sy=mix(breath/squash,.232,pressure);
+   return [320+d/stretch+(1-pressure)*(x*windup*.08-5*windup),
+           mix(startY+37-37*breath/squash,242+15*.232,pressure)+y*sy];
+  }
+  if(d<length){
+   const i=Math.floor(d),a=samples[i],b=samples[i+1],f=d-i,offset=(y+15)*.232;
+   return [mix(a[0],b[0],f)+offset*mix(a[2],b[2],f),mix(a[1],b[1],f)+offset*mix(a[3],b[3],f)];
+  }
+  const drop=clamp((d-length)/150),spread=ease(drop);
+  const base=365+37+(y-37)*.22;
+  return [mix(709-(y+15)*.232,destination+x*1.02,spread),
+          mix(362,base,Math.sin(drop*Math.PI/2))];
+ }
+ // Map the tabby's markings with the same deformation as its silhouette.
+ for(const part of parts){
+  let path='';
+  for(const {points,closed} of part.contours){
+   for(let i=0;i<points.length;i++){
+    const p=map(points[i][0],points[i][1],part.kind);
+    path+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);
+   }
+   if(closed)path+='Z';
+  }
+  part.el.setAttribute('d',path);
+ }
+ byId('perchShadow').setAttribute('opacity',(.22*Math.max(1-ease((t-1.1)/1.5),ease((t-10.85)/.48))).toFixed(3));
+ byId('seek').value=t;byId('seek').style.setProperty('--progress',100*t/seconds+'%');
+ byId('elapsed').textContent='0:'+String(Math.floor(t)).padStart(2,'0');
+}
+function updateButton(){
+ byId('playIcon').setAttribute('d',playing?'M3 2H7V14H3ZM10 2H14V14H10Z':'M4 1L15 8L4 15Z');
+ byId('play').setAttribute('aria-label',playing?'Pause animation':'Play animation');
+}
+let last=null,request=0;
+function tick(now){
+ if(!playing)return;
+ if(last!==null)position+=(now-last)/1000;
+ last=now;
+ if(position>=seconds){
+  if(looping)position%=seconds;
+  else{position=seconds;playing=false;updateButton();}
+ }
+ frame(position);if(playing)request=requestAnimationFrame(tick);
+}
+function play(value){
+ playing=value;last=null;cancelAnimationFrame(request);
+ if(value){if(position>=seconds)position=0;request=requestAnimationFrame(tick);}
+ updateButton();
+}
+byId('play').onclick=()=>play(!playing);
+byId('restart').onclick=()=>{position=0;frame(0);play(true);};
+byId('loop').onclick=()=>{looping=!looping;byId('loop').setAttribute('aria-pressed',looping);byId('loopText').textContent=looping?'Loop on':'Loop off';};
+const seek=byId('seek');
+let resume=false;
+seek.addEventListener('pointerdown',()=>{resume=playing;play(false);});
+window.addEventListener('pointerup',()=>{if(resume){resume=false;play(true);}});
+window.addEventListener('pointercancel',()=>{if(resume){resume=false;play(true);}});
+seek.oninput=()=>{position=seek.valueAsNumber;last=null;frame(position);};
+document.addEventListener('visibilitychange',()=>{last=null;});
+frame(0);play(playing);
+</script></body></html>
